@@ -87,3 +87,5 @@ Environment variables for testing, all optional:
 | `KINO_SHOT=out.png` `KINO_SHOT_AFTER=5` | save a screenshot after N seconds and exit |
 | `KINO_FORCE_CONTROLS=1`, `KINO_PLAYER_MENU=1`, `KINO_SCRUB=0.4` | pin player UI states for screenshots |
 | `KINO_MPV_LOG=1` | print mpv's log |
+| `KINO_STATS=1` | print mpv frame-drop statistics every 5 s |
+| `KINO_SCRIPT=file` | replay input (`wait`, `click X Y`, `clickc DX DY`, `key Name`, `text …`, `shot PATH`, `quit`) for end-to-end tests |
