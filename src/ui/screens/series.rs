@@ -41,7 +41,20 @@ impl Series {
         Load::start(&cx.egui, move || {
             let series = c.item(&id).map_err(|e| e.to_string())?;
             let seasons = c.seasons(&id).map_err(|e| e.to_string())?.items;
-            let next = c.next_up(1, Some(&id)).ok().and_then(|r| r.items.into_iter().next());
+            // A half-watched episode wins over Jellyfin's next-up (which counts from the last *finished* one).
+            let resuming = c
+                .items(&[
+                    ("parentId", id.clone()),
+                    ("recursive", "true".into()),
+                    ("includeItemTypes", "Episode".into()),
+                    ("filters", "IsResumable".into()),
+                    ("sortBy", "DatePlayed".into()),
+                    ("sortOrder", "Descending".into()),
+                    ("limit", "1".into()),
+                ])
+                .ok()
+                .and_then(|r| r.items.into_iter().next());
+            let next = resuming.or_else(|| c.next_up(1, Some(&id)).ok().and_then(|r| r.items.into_iter().next()));
             Ok(Head { series, seasons, next })
         })
     }
