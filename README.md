@@ -4,9 +4,14 @@ A native Jellyfin client written in Rust. No Electron, no Tauri, no web view.
 
 - **UI:** [egui](https://github.com/emilk/egui) on OpenGL, painted to match the design in `design/`.
 - **Playback:** [libmpv](https://mpv.io) (FFmpeg + libass) through its OpenGL render API. Kino
-  tells the server it can direct play every container and codec, so files stream untouched:
-  HEVC/AV1/VP9/H.264/MPEG-2/ProRes, HDR10/Dolby Vision (tone-mapped), TrueHD/DTS-HD/E-AC3/FLAC/Opus,
-  and ASS/PGS/SRT/VobSub subtitles.
+  tells the server it can direct play every container and codec, so files stream untouched and the
+  server never converts unless you ask it to (or set a bitrate cap).
+  - Verified against a Jellyfin 12.4 server: HEVC 10-bit 4K (SDR and HDR10, tone-mapped), AV1,
+    VP9 (incl. 4:4:4), H.264, MPEG-2, ProRes 4:4:4 · TrueHD, DTS, E-AC3 5.1, AC3, FLAC 5.1, Opus,
+    Vorbis, AAC, MP2, 24-bit PCM · MKV, MP4, WebM, MPEG-TS, MOV · SRT (embedded and external),
+    ASS, mov_text subtitles · server-side HLS conversion as a fallback.
+  - Expected to work through the same FFmpeg/libass path but not tested yet: Dolby Vision,
+    DTS-HD MA, PGS and VobSub subtitles.
 - **Runtime dependencies:** `libmpv` and the C runtime. OpenGL, Wayland and X11 are loaded on demand;
   TLS (rustls) and image decoding are compiled in.
 
