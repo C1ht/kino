@@ -72,6 +72,9 @@ impl Engine {
             ("idle", "yes"),
             ("keep-open", "no"),
             ("input-default-bindings", "no"),
+            ("load-scripts", "no"),
+            ("load-auto-profiles", "no"),
+            ("config", "no"),
             ("input-vo-keyboard", "no"),
             ("osc", "no"),
             ("ytdl", "no"),
@@ -84,6 +87,8 @@ impl Engine {
             ("sub-border-size", "2.2"),
             ("sub-shadow-offset", "1"),
             ("sub-ass-override", "scale"),
+            ("sub-use-margins", "no"),
+            ("sub-ass-use-video-data", "all"),
             ("osd-level", "0"),
             ("terminal", if verbose { "yes" } else { "no" }),
             ("msg-level", if verbose { "all=v" } else { "all=warn" }),
@@ -160,7 +165,7 @@ impl Engine {
         let fbo = s.prepare(w, h);
         let resized = (w, h) != self.last_size;
         if r.wants_frame() || resized {
-            r.render(fbo, w, h, true);
+            r.render(fbo, w, h, false);
             if self.want_blur {
                 s.blur();
             }
@@ -277,6 +282,7 @@ pub struct Session {
     ended: bool,
     exit: bool,
     last_click: f64,
+    subs_lifted: bool,
 }
 
 const UPNEXT_SECS: f64 = 15.0;
@@ -327,7 +333,20 @@ impl Session {
             ended: false,
             exit: false,
             last_click: 0.0,
+            subs_lifted: false,
         }
+        .with_dev_flags()
+    }
+
+    /// KINO_PLAYER_MENU=1 opens the tracks menu; KINO_SCRUB=0.4 shows the scrub preview (screenshots).
+    fn with_dev_flags(mut self) -> Self {
+        if std::env::var_os("KINO_PLAYER_MENU").is_some() {
+            self.menu = Menu::Tracks;
+        }
+        if let Some(f) = std::env::var("KINO_SCRUB").ok().and_then(|v| v.parse::<f32>().ok()) {
+            self.scrub = Some(f);
+        }
+        self
     }
 
     fn prepare(ctx: &egui::Context, client: &Client, req: &PlayReq, prefs: &Prefs) -> Phase {
@@ -498,14 +517,8 @@ impl Session {
 
     /// Map mpv's selected tracks back to Jellyfin stream indexes via ff-index.
     fn selected_jf_indexes(&self) -> (Option<i64>, Option<i64>) {
-        let a = self.tracks.iter().find(|t| t.kind == "audio" && t.selected).and_then(|t| t.ff_index);
-        let s = self.tracks.iter().find(|t| t.kind == "sub" && t.selected).and_then(|t| {
-            if t.external {
-                self.source.as_ref()?.subs().find(|ms| ms.is_external && Some(ms.display_title.clone().unwrap_or_default()) == t.title).map(|ms| ms.index)
-            } else {
-                t.ff_index
-            }
-        });
+        let a = self.tracks.iter().find(|t| t.kind == "audio" && t.selected).and_then(|t| self.jf_index_of(t));
+        let s = self.tracks.iter().find(|t| t.kind == "sub" && t.selected).and_then(|t| self.jf_index_of(t));
         (a, s)
     }
 
@@ -585,16 +598,14 @@ impl Session {
     fn apply_track_defaults(&mut self, m: &Mpv, prefs: &Prefs) {
         // Explicit choices from the detail page win.
         if let Some(a) = self.req.audio {
-            if let Some(t) = self.tracks.iter().find(|t| t.kind == "audio" && t.ff_index == Some(a)) {
+            if let Some(t) = self.tracks.iter().find(|t| t.kind == "audio" && self.jf_index_of(t) == Some(a)) {
                 m.set_int("aid", t.id);
             }
         }
         match self.req.sub {
             Some(-1) => m.set_str("sid", "no"),
             Some(s) => {
-                let ext_title = self.source.as_ref().and_then(|src| src.subs().find(|x| x.index == s && x.is_external)).and_then(|x| x.display_title.clone());
-                let t = self.tracks.iter().find(|t| t.kind == "sub" && (t.ff_index == Some(s) && !t.external || (t.external && t.title == ext_title)));
-                if let Some(t) = t {
+                if let Some(t) = self.tracks.iter().find(|t| t.kind == "sub" && self.jf_index_of(t) == Some(s)) {
                     m.set_int("sid", t.id);
                 }
             }
@@ -707,12 +718,21 @@ impl Session {
             self.last_activity = now;
         }
         let idle = now - self.last_activity > 3.0;
-        let show = !video_ready || self.paused || self.menu != Menu::None || self.scrub.is_some() || !idle || self.buffering;
+        let show = !video_ready || self.paused || self.menu != Menu::None || self.scrub.is_some() || !idle || self.buffering || std::env::var_os("KINO_FORCE_CONTROLS").is_some();
         let vis = ctx.animate_bool_with_time(egui::Id::new("player-controls"), show, 0.2);
         if !show {
             ctx.set_cursor_icon(egui::CursorIcon::None);
         }
         engine.want_blur = vis > 0.0;
+        // Lift subtitles above the controls while they're showing.
+        let lift = show && video_ready;
+        if lift != self.subs_lifted {
+            self.subs_lifted = lift;
+            if let Some(m) = engine.mpv.as_ref() {
+                let px = if lift { (170.0 / screen.height().max(1.0) * 720.0).round() as i64 } else { 34 };
+                m.set_int("sub-margin-y", px);
+            }
+        }
 
         // Whole-surface interactions: click = pause, double-click = fullscreen, wheel = volume.
         let bg = ui.interact(screen, egui::Id::new("player-bg"), Sense::click());
@@ -1159,15 +1179,26 @@ impl Session {
         } else {
             (chapter, self.item.name.clone())
         };
-        let tg = galley1(ui.ctx(), &title, Ts::new(28.0, W::Bold, TEXT).track(-0.035).lh(1.1), screen.width() * 0.45);
+        // Chip labels first, so we know whether they fit beside the title.
+        let sub = self.tracks.iter().find(|t| t.kind == "sub" && t.selected).map(|t| self.sub_label(t)).unwrap_or_else(|| "Off".into());
+        let aud = self.tracks.iter().find(|t| t.kind == "audio" && t.selected).map(|t| self.audio_short(t)).unwrap_or_else(|| "Audio".into());
+        let speed = if (self.speed - 1.0).abs() < 0.01 { "1×".to_string() } else { format!("{}×", trim_float(self.speed)) };
+        let quality = format!("{} · {}", self.res_label(), if self.direct { "Direct play" } else { "Converting" });
+        let chips: [(Option<Icon>, String); 4] = [(Some(Icon::Subtitles), sub), (Some(Icon::AudioWave), aud), (None, speed), (None, quality)];
+        let chip_ws: Vec<f32> = chips.iter().map(|(ic, l)| text_width(ui.ctx(), l, BODY_MED) + 32.0 + if ic.is_some() { 26.0 } else { 0.0 }).collect();
+        let chips_w: f32 = chip_ws.iter().sum::<f32>() + 8.0 * 3.0;
+        let tg = galley1(ui.ctx(), &title, Ts::new(28.0, W::Bold, TEXT).track(-0.035).lh(1.1), bar.width());
+        let crowded = tg.size().x + 24.0 + chips_w > bar.width();
+        let tg = if crowded { tg } else { galley1(ui.ctx(), &title, Ts::new(28.0, W::Bold, TEXT).track(-0.035).lh(1.1), bar.width() - chips_w - 24.0) };
         let title_top = row_bottom - tg.size().y;
         p.galley(pos2(bar.left(), title_top), tg, TEXT);
+        let kicker_top = title_top - 20.0;
         if let Some(k) = kicker {
-            draw_text(&p, pos2(bar.left(), title_top - 20.0), &k, CAPTION_SEMI, screen.width() * 0.45, 1);
+            draw_text(&p, pos2(bar.left(), kicker_top), &k, CAPTION_SEMI, bar.width(), 1);
         }
 
         let chip_h = 44.0;
-        let chip_y = row_bottom - chip_h;
+        let chip_y = if crowded { kicker_top - 14.0 - chip_h } else { row_bottom - chip_h };
         if self.menu == Menu::Tracks {
             let label = "Audio and subtitles";
             let w = text_width(ui.ctx(), label, BODY_SEMI) + 16.0 * 2.0 + 26.0;
@@ -1181,14 +1212,9 @@ impl Session {
             }
             self.tracks_menu(ui, engine, cfg, screen, pad, chip_y - 24.0);
         } else if !self.mini {
-            let sub = self.tracks.iter().find(|t| t.kind == "sub" && t.selected).map(|t| self.sub_label(t)).unwrap_or_else(|| "Off".into());
-            let aud = self.tracks.iter().find(|t| t.kind == "audio" && t.selected).map(|t| self.audio_short(t)).unwrap_or_else(|| "Audio".into());
-            let speed = if (self.speed - 1.0).abs() < 0.01 { "1×".to_string() } else { format!("{}×", trim_float(self.speed)) };
-            let quality = format!("{} · {}", self.res_label(), if self.direct { "Direct play" } else { "Converting" });
-            let chips: [(Option<Icon>, String); 4] = [(Some(Icon::Subtitles), sub), (Some(Icon::AudioWave), aud), (None, speed), (None, quality)];
             let mut x = bar.right();
             for (i, (icon, label)) in chips.iter().enumerate().rev() {
-                let w = text_width(ui.ctx(), label, BODY_MED) + 32.0 + if icon.is_some() { 26.0 } else { 0.0 };
+                let w = chip_ws[i];
                 x -= w;
                 let r = Rect::from_min_size(pos2(x, chip_y), vec2(w, chip_h));
                 self.glass_bg(&p, engine, screen, r, 22.0, glass());
@@ -1238,12 +1264,23 @@ impl Session {
         }
     }
 
+    /// Jellyfin lists external subtitle files first, shifting every embedded
+    /// stream's index by their count; mpv's ff-index counts only embedded streams.
+    fn ext_offset(&self) -> i64 {
+        self.source.as_ref().map(|s| s.media_streams.iter().filter(|m| m.is_external).count() as i64).unwrap_or(0)
+    }
+
+    fn jf_index_of(&self, t: &MTrack) -> Option<i64> {
+        self.jf_stream_for(t).map(|s| s.index)
+    }
+
     fn jf_stream_for(&self, t: &MTrack) -> Option<&jf::MediaStream> {
         let src = self.source.as_ref()?;
         if t.external {
             src.subs().find(|s| s.is_external && s.display_title.as_deref() == t.title.as_deref())
         } else {
-            src.media_streams.iter().find(|s| Some(s.index) == t.ff_index)
+            let off = self.ext_offset();
+            src.media_streams.iter().find(|s| !s.is_external && Some(s.index) == t.ff_index.map(|i| i + off))
         }
     }
 

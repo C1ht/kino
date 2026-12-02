@@ -235,6 +235,11 @@ impl App {
                 self.nav.push(s);
             }
         }
+        // Development aid: KINO_PLAY=<item id> starts playback right away.
+        if let Ok(id) = std::env::var("KINO_PLAY") {
+            let item = Item { id, ..Default::default() };
+            self.actions.push(Action::Play(PlayReq::new(item)));
+        }
     }
 
     fn load_views(&mut self, ctx: &egui::Context) {
@@ -541,6 +546,7 @@ impl App {
 impl eframe::App for App {
     fn ui(&mut self, ui: &mut Ui, frame: &mut eframe::Frame) {
         let ctx = ui.ctx().clone();
+        dev_screenshot(&ctx);
         self.images.begin_frame(&ctx);
         self.engine.frame_begin(&ctx, frame);
 
@@ -620,7 +626,6 @@ impl eframe::App for App {
         self.global_keys(&ctx, typing);
         self.draw_toasts(ui);
         self.process(&ctx);
-        dev_screenshot(&ctx);
     }
 
     fn on_exit(&mut self, _gl: Option<&glow::Context>) {
