@@ -304,6 +304,7 @@ pub struct Session {
     subs_lifted: bool,
     /// Set by the app while a dialog is open over the player.
     pub suppress_keys: bool,
+    stats_tick: f64,
 }
 
 const UPNEXT_SECS: f64 = 15.0;
@@ -356,6 +357,7 @@ impl Session {
             last_click: 0.0,
             subs_lifted: false,
             suppress_keys: false,
+            stats_tick: -1.0,
         }
         .with_dev_flags()
     }
@@ -722,6 +724,25 @@ impl Session {
             }
         }
         self.pump(engine, &cfg.prefs);
+        // KINO_STATS=1: print mpv's frame statistics every 5 s (performance checks).
+        if std::env::var_os("KINO_STATS").is_some() && self.loaded {
+            let t = ui.input(|i| i.time);
+            if (t / 5.0).floor() != self.stats_tick {
+                self.stats_tick = (t / 5.0).floor();
+                if let Some(m) = engine.mpv.as_ref() {
+                    let g = |p: &str| m.get_str(p).unwrap_or_else(|| "-".into());
+                    eprintln!(
+                        "[stats] pos={:.1} dropped={} decoder-dropped={} delayed={} fps={} hwdec={}",
+                        self.pos,
+                        g("frame-drop-count"),
+                        g("decoder-frame-drop-count"),
+                        g("vo-delayed-frame-count"),
+                        g("estimated-vf-fps"),
+                        g("hwdec-current")
+                    );
+                }
+            }
+        }
 
         // Background: the video, or the item's backdrop while preparing.
         let painter = ui.painter().clone();
