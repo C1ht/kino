@@ -574,7 +574,12 @@ impl Session {
                     ("sub-delay", PropValue::Double(x)) => self.sub_delay = x,
                     ("demuxer-cache-time", PropValue::Double(x)) => self.cache_ahead = x,
                     ("track-list", PropValue::Str(s)) => {
+                        let before = self.selected_jf_indexes();
                         self.tracks = serde_json::from_str(&s).unwrap_or_default();
+                        // Track switches (and the first real track list) reach the server right away.
+                        if self.started_reported && self.selected_jf_indexes() != before {
+                            self.report("progress");
+                        }
                     }
                     _ => {}
                 },

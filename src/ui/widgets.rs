@@ -581,10 +581,11 @@ pub fn menu(ui: &mut Ui, id: impl std::hash::Hash + std::fmt::Debug, pos: Pos2, 
 
 /// True if the user clicked outside `rect` this frame (or pressed Escape) — closes popups.
 pub fn dismissed(ui: &Ui, rect: Rect, also_inside: Option<Rect>) -> bool {
+    // Consume Escape so it closes only the popup, not the page behind it.
+    if ui.input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::Escape)) {
+        return true;
+    }
     ui.input(|i| {
-        if i.key_pressed(egui::Key::Escape) {
-            return true;
-        }
         if i.pointer.any_pressed() {
             if let Some(p) = i.pointer.interact_pos() {
                 return !rect.contains(p) && !also_inside.is_some_and(|r| r.contains(p));

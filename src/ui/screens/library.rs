@@ -818,7 +818,7 @@ impl Library {
     }
 
     fn popups(&mut self, ui: &mut Ui, cx: &mut Cx, changed: &mut bool) {
-        let esc = ui.input(|i| i.key_pressed(Key::Escape));
+        let esc = ui.input_mut(|i| i.consume_key(egui::Modifiers::NONE, Key::Escape));
         match self.popup {
             Popup::None => {}
             Popup::Sort => {

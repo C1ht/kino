@@ -132,7 +132,7 @@ impl Screen for Collections {
                         self.new_name.clear();
                         self.creating = false;
                     }
-                    if Btn::secondary("Cancel").medium().show(ui).clicked() || ui.input(|i| i.key_pressed(egui::Key::Escape)) {
+                    if Btn::secondary("Cancel").medium().show(ui).clicked() || ui.input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::Escape)) {
                         self.creating = false;
                         self.new_name.clear();
                     }
