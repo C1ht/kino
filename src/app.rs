@@ -562,6 +562,10 @@ impl eframe::App for App {
     fn ui(&mut self, ui: &mut Ui, frame: &mut eframe::Frame) {
         let ctx = ui.ctx().clone();
         dev_screenshot(&ctx);
+        if self.script.is_some() {
+            // Keep frames coming so the input script advances (requests made in the input hook are cleared).
+            ctx.request_repaint_after(std::time::Duration::from_millis(50));
+        }
         self.images.begin_frame(&ctx);
         self.engine.frame_begin(&ctx, frame);
 
@@ -761,6 +765,7 @@ struct DevScript {
     idx: usize,
     next_at: f64,
     release: Option<(Pos2, egui::PointerButton)>,
+    start: std::time::Instant,
 }
 
 impl DevScript {
@@ -768,14 +773,11 @@ impl DevScript {
         let path = std::env::var("KINO_SCRIPT").ok()?;
         let text = std::fs::read_to_string(path).ok()?;
         let lines = text.lines().map(|l| l.trim().to_string()).filter(|l| !l.is_empty() && !l.starts_with('#')).collect();
-        Some(DevScript { lines, idx: 0, next_at: 0.0, release: None })
+        Some(DevScript { lines, idx: 0, next_at: 0.0, release: None, start: std::time::Instant::now() })
     }
 
     fn drive(&mut self, ctx: &egui::Context, raw: &mut egui::RawInput) {
-        let now = raw.time.unwrap_or_else(|| ctx.input(|i| i.time));
-        if (now * 2.0).floor() != ((now - 0.05) * 2.0).floor() {
-            eprintln!("[script] tick {now:.1} focused={:?}", raw.focused);
-        }
+        let now = self.start.elapsed().as_secs_f64();
         ctx.request_repaint_after(std::time::Duration::from_millis(50));
         let m = egui::Modifiers::NONE;
         if let Some((pos, button)) = self.release.take() {
@@ -798,9 +800,10 @@ impl DevScript {
         match cmd {
             "wait" => self.next_at = now + arg.parse::<f64>().unwrap_or(1.0),
             "move" => raw.events.push(egui::Event::PointerMoved(xy(&arg))),
-            "click" | "rclick" => {
-                let p = xy(&arg);
-                let b = if cmd == "click" { egui::PointerButton::Primary } else { egui::PointerButton::Secondary };
+            "click" | "rclick" | "clickc" => {
+                // clickc: offset from the window centre (layout-independent for centred screens).
+                let p = if cmd == "clickc" { ctx.content_rect().center() + xy(&arg).to_vec2() } else { xy(&arg) };
+                let b = if cmd == "rclick" { egui::PointerButton::Secondary } else { egui::PointerButton::Primary };
                 raw.events.push(egui::Event::PointerMoved(p));
                 raw.events.push(egui::Event::PointerButton { pos: p, button: b, pressed: true, modifiers: m });
                 self.release = Some((p, b));
