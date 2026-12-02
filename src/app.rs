@@ -18,6 +18,8 @@ pub enum Tab {
     Films,
     Series,
     Search,
+    /// Settings: no nav item selected, avatar highlighted.
+    Settings,
     None,
 }
 

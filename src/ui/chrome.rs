@@ -55,7 +55,7 @@ pub fn header(ui: &mut Ui, cx: &mut Cx, tab: Tab, back: bool, top: f32) {
     let ar = Rect::from_center_size(pos2(row.right() - pad - 22.0, row.center().y), vec2(44.0, 44.0));
     let resp = widgets::pointer(ui.interact(ar, ui.id().with("hdr-avatar"), Sense::click()));
     let (h, _) = widgets::anim(ui, &resp);
-    let on_settings = tab == Tab::None && false;
+    let on_settings = tab == Tab::Settings;
     let p = ui.painter();
     let name = cx.user.map(|u| u.name.clone()).unwrap_or_default();
     let avatar_url = match (cx.client, cx.user) {
@@ -69,13 +69,13 @@ pub fn header(ui: &mut Ui, cx: &mut Cx, tab: Tab, back: bool, top: f32) {
         None => {
             p.circle_filled(rr.center(), 22.0, if on_settings { TEXT } else { lerp_color(glass(), rgba(80, 80, 86, 0.7), h) });
             let ch: String = name.chars().next().map(|c| c.to_uppercase().collect()).unwrap_or_else(|| "·".into());
-            draw_text_aligned(p, rr.center(), egui::Align2::CENTER_CENTER, &ch, Ts::new(15.0, W::Semi, TEXT), 40.0);
+            draw_text_aligned(p, rr.center(), egui::Align2::CENTER_CENTER, &ch, Ts::new(15.0, W::Semi, if on_settings { egui::Color32::BLACK } else { TEXT }), 40.0);
         }
     }
     if resp.has_focus() {
         focus_ring(p, ar, 22.0);
     }
-    if resp.clicked() {
+    if resp.clicked() && !on_settings {
         cx.act(Action::Go(Route::Settings));
     }
 }

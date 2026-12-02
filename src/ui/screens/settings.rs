@@ -325,7 +325,7 @@ impl Settings {
 
 impl Screen for Settings {
     fn ui(&mut self, ui: &mut Ui, cx: &mut Cx) {
-        chrome::page(ui, cx, "settings", Tab::None, false, |ui, cx, pad| {
+        chrome::page(ui, cx, "settings", Tab::Settings, false, |ui, cx, pad| {
             let full = ui.available_width();
             let cw = (full - pad * 2.0).min(1120.0);
             let x0 = ui.max_rect().left() + (full - cw) / 2.0;

@@ -541,7 +541,8 @@ impl Client {
         if let (Some(id), Some(t)) = (&it.parent_thumb_item_id, &it.parent_thumb_image_tag) {
             return Some(self.image_url(id, "Thumb", Some(t), w));
         }
-        self.backdrop_url(it, w)
+        // Last resort: the poster, cropped by the card (better than placeholder art).
+        self.backdrop_url(it, w).or_else(|| it.primary_tag().map(|t| self.image_url(&it.id, "Primary", Some(t), w)))
     }
 
     pub fn backdrop_url(&self, it: &Item, w: u32) -> Option<String> {
