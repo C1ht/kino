@@ -64,6 +64,8 @@ pub enum Action {
     ToggleView,
     /// Ask the current screen to refetch (after a mutation).
     Refresh,
+    /// Run a server write in the background; the current screen refetches once it lands.
+    Run(Box<dyn FnOnce() -> Result<(), String> + Send>),
 }
 
 pub struct Toast {
@@ -166,6 +168,7 @@ pub struct App {
     session: Option<Session>,
     restore_task: Option<Task<Result<UserDto, jf::api::ApiError>>>,
     retry_at: Option<f64>,
+    writes: Vec<Task<Result<(), String>>>,
 }
 
 impl App {
@@ -193,6 +196,7 @@ impl App {
             session: None,
             restore_task: None,
             retry_at: None,
+            writes: Vec::new(),
         };
         app.start(&cc.egui_ctx);
         app
@@ -317,9 +321,7 @@ impl App {
                 Action::SetPlayed(id, played, name) => {
                     if let Some(c) = self.client.clone() {
                         let id2 = id.clone();
-                        crate::task::bg(move || {
-                            let _ = c.set_played(&id2, played);
-                        });
+                        self.writes.push(Task::spawn(ctx, move || c.set_played(&id2, played).map_err(|e| e.to_string())));
                         let t = ctx.input(|i| i.time);
                         let label = if played { "Marked as watched" } else { "Marked as unwatched" };
                         let _ = name;
@@ -330,18 +332,15 @@ impl App {
                             dot: None,
                             until: t + 5.0,
                         });
-                        self.refresh_top(ctx);
                     }
                 }
                 Action::SetFavorite(id, fav) => {
                     if let Some(c) = self.client.clone() {
-                        crate::task::bg(move || {
-                            let _ = c.set_favorite(&id, fav);
-                        });
+                        self.writes.push(Task::spawn(ctx, move || c.set_favorite(&id, fav).map_err(|e| e.to_string())));
                         self.toast(ctx, if fav { "Added to watchlist" } else { "Removed from watchlist" }, None);
-                        self.refresh_top(ctx);
                     }
                 }
+                Action::Run(f) => self.writes.push(Task::spawn(ctx, f)),
                 Action::MediaInfo(it) => self.overlay = Some(overlays::Overlay::media_info(ctx, self.client.as_ref(), it)),
                 Action::ContextMenu(it, pos) => self.overlay = Some(overlays::Overlay::context(it, pos)),
                 Action::Shortcuts => self.overlay = Some(overlays::Overlay::Shortcuts),
@@ -616,9 +615,36 @@ impl eframe::App for App {
             }
         }
 
+        // Server writes: refetch the visible screen only after the server has the change.
+        let mut landed = false;
+        let mut failures = Vec::new();
+        self.writes.retain_mut(|t| match t.poll() {
+            Some(r) => {
+                landed = true;
+                if let Err(e) = r {
+                    failures.push(e);
+                }
+                false
+            }
+            None => true,
+        });
+        for e in failures {
+            self.toast(&ctx, format!("The server didn't save that. {e}"), Some(WARNING));
+        }
+        if landed && self.session.is_none() {
+            self.refresh_top(&ctx);
+        }
+
         // ---- player takes over the whole window ----
         if let Some(sess) = &mut self.session {
+            sess.suppress_keys = self.overlay.is_some();
             let done = sess.ui(ui, &mut self.engine, &mut self.cfg, &mut self.actions, &mut self.images);
+            if let Some(ov) = &mut self.overlay {
+                let esc = ui.input(|i| i.key_pressed(Key::Escape));
+                if ov.ui(ui, self.client.as_ref(), &mut self.images, &mut self.actions) || esc {
+                    self.overlay = None;
+                }
+            }
             if done {
                 self.session = None;
                 self.engine.stop();

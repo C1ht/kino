@@ -283,6 +283,8 @@ pub struct Session {
     exit: bool,
     last_click: f64,
     subs_lifted: bool,
+    /// Set by the app while a dialog is open over the player.
+    pub suppress_keys: bool,
 }
 
 const UPNEXT_SECS: f64 = 15.0;
@@ -334,6 +336,7 @@ impl Session {
             exit: false,
             last_click: 0.0,
             subs_lifted: false,
+            suppress_keys: false,
         }
         .with_dev_flags()
     }
@@ -352,7 +355,11 @@ impl Session {
     fn prepare(ctx: &egui::Context, client: &Client, req: &PlayReq, prefs: &Prefs) -> Phase {
         let c = client.clone();
         let req = req.clone();
-        let max_bitrate = if prefs.max_bitrate > 0 { prefs.max_bitrate } else { 400_000_000 };
+        let mut max_bitrate = if prefs.max_bitrate > 0 { prefs.max_bitrate } else { 400_000_000 };
+        // "Away from home": a server reached over a public address gets the remote cap.
+        if prefs.remote_bitrate > 0 && !is_local_url(&client.base) {
+            max_bitrate = max_bitrate.min(prefs.remote_bitrate);
+        }
         Phase::Preparing(Task::spawn(ctx, move || {
             // Resolve containers to something playable.
             let mut item = c.item(&req.item.id).map_err(|e| e.to_string())?;
@@ -436,7 +443,9 @@ impl Session {
             self.phase = Phase::Failed(engine.error.clone().unwrap_or_else(|| "libmpv is not available.".into()));
             return;
         };
-        m.set_str("http-header-fields", &format!("Authorization: {}", self.client.auth_header().replace(',', "\\,")));
+        // One list entry, appended verbatim (the header itself contains commas).
+        let _ = m.command(&["change-list", "http-header-fields", "clr", ""]);
+        let _ = m.command(&["change-list", "http-header-fields", "append", &format!("Authorization: {}", self.client.auth_header())]);
         m.set_str("start", &if start > 1.0 { format!("{start:.3}") } else { "none".into() });
         m.set_str("force-media-title", &self.item.name);
         m.set_str("hwdec", prefs.hwdec.mpv());
@@ -844,7 +853,9 @@ impl Session {
             ctx.request_repaint_after(Duration::from_millis(100));
         }
 
-        close |= self.keys(ui, &ctx, engine, cfg, actions);
+        if !self.suppress_keys {
+            close |= self.keys(ui, &ctx, engine, cfg, actions);
+        }
         if !show && video_ready {
             ctx.request_repaint_after(Duration::from_millis(500));
         } else if video_ready && !self.paused {
@@ -1549,6 +1560,21 @@ impl Session {
             close = true;
         }
         close
+    }
+}
+
+/// True for loopback, private (RFC 1918 / ULA / link-local) and .local hosts.
+fn is_local_url(url: &str) -> bool {
+    let host = url.split("://").nth(1).unwrap_or(url).split('/').next().unwrap_or("");
+    let host = if host.starts_with('[') { host.trim_start_matches('[').split(']').next().unwrap_or("") } else { host.rsplit_once(':').map(|(h, _)| h).unwrap_or(host) };
+    if host == "localhost" || host.ends_with(".local") || host.ends_with(".lan") || host.ends_with(".home.arpa") {
+        return true;
+    }
+    match host.parse::<std::net::IpAddr>() {
+        Ok(std::net::IpAddr::V4(a)) => a.is_private() || a.is_loopback() || a.is_link_local(),
+        Ok(std::net::IpAddr::V6(a)) => a.is_loopback() || (a.segments()[0] & 0xfe00) == 0xfc00 || (a.segments()[0] & 0xffc0) == 0xfe80,
+        // A bare hostname without a dot is almost always on the LAN.
+        Err(_) => !host.contains('.'),
     }
 }
 

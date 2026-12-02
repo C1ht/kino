@@ -461,13 +461,10 @@ fn confirm_delete(ui: &mut Ui, it: &Item, client: Option<&Client>, actions: &mut
         if resp.clicked() {
             if let Some(c) = client.cloned() {
                 let id = it.id.clone();
-                crate::task::bg(move || {
-                    let _ = c.delete_item(&id);
-                });
+                actions.push(Action::Run(Box::new(move || c.delete_item(&id).map_err(|e| e.to_string()))));
             }
             actions.push(Action::Toast(format!("Deleted {}", it.name)));
             actions.push(Action::Back);
-            actions.push(Action::Refresh);
             close = true;
         }
     });
@@ -499,9 +496,7 @@ fn collections(ui: &mut Ui, it: &Item, list: &mut Load<Vec<Item>>, new_name: &mu
                     if resp.clicked() {
                         if let Some(cl) = client.cloned() {
                             let (cid, iid) = (c.id.clone(), it.id.clone());
-                            crate::task::bg(move || {
-                                let _ = cl.add_to_collection(&cid, &[iid]);
-                            });
+                            actions.push(Action::Run(Box::new(move || cl.add_to_collection(&cid, &[iid]).map_err(|e| e.to_string()))));
                         }
                         actions.push(Action::Toast(format!("Added to {}", c.name)));
                         close = true;
@@ -532,9 +527,7 @@ fn collections(ui: &mut Ui, it: &Item, list: &mut Load<Vec<Item>>, new_name: &mu
         if (Btn::primary("Create").h(52.0).enabled(!new_name.trim().is_empty()).show_at(ui, br).clicked() || enter) && !new_name.trim().is_empty() {
             if let Some(cl) = client.cloned() {
                 let (name, iid) = (new_name.trim().to_string(), it.id.clone());
-                crate::task::bg(move || {
-                    let _ = cl.create_collection(&name, &[iid]);
-                });
+                actions.push(Action::Run(Box::new(move || cl.create_collection(&name, &[iid]).map_err(|e| e.to_string()))));
             }
             actions.push(Action::Toast(format!("Created {}", new_name.trim())));
             close = true;
