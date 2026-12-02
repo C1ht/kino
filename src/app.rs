@@ -169,6 +169,7 @@ pub struct App {
     restore_task: Option<Task<Result<UserDto, jf::api::ApiError>>>,
     retry_at: Option<f64>,
     writes: Vec<Task<Result<(), String>>>,
+    script: Option<DevScript>,
 }
 
 impl App {
@@ -197,6 +198,7 @@ impl App {
             restore_task: None,
             retry_at: None,
             writes: Vec::new(),
+            script: DevScript::from_env(),
         };
         app.start(&cc.egui_ctx);
         app
@@ -692,10 +694,18 @@ impl eframe::App for App {
         self.process(&ctx);
     }
 
+    fn raw_input_hook(&mut self, ctx: &egui::Context, raw: &mut egui::RawInput) {
+        if let Some(s) = &mut self.script {
+            s.drive(ctx, raw);
+        }
+    }
+
     fn on_exit(&mut self, _gl: Option<&glow::Context>) {
         if let Some(s) = &mut self.session {
             s.stop(&mut self.engine);
         }
+        self.session = None;
+        self.engine.shutdown();
     }
 }
 
@@ -742,4 +752,87 @@ fn style(ctx: &egui::Context) {
         s.text_styles.insert(egui::TextStyle::Heading, font(22.0, W::Bold));
         s.text_styles.insert(egui::TextStyle::Monospace, font(13.0, W::Regular));
     });
+}
+
+/// KINO_SCRIPT=file: replay input for end-to-end testing. One command per line:
+/// `wait S`, `move X Y`, `click X Y`, `rclick X Y`, `key [shift+]Name`, `text ...`, `shot PATH`, `quit`.
+struct DevScript {
+    lines: Vec<String>,
+    idx: usize,
+    next_at: f64,
+    release: Option<(Pos2, egui::PointerButton)>,
+}
+
+impl DevScript {
+    fn from_env() -> Option<Self> {
+        let path = std::env::var("KINO_SCRIPT").ok()?;
+        let text = std::fs::read_to_string(path).ok()?;
+        let lines = text.lines().map(|l| l.trim().to_string()).filter(|l| !l.is_empty() && !l.starts_with('#')).collect();
+        Some(DevScript { lines, idx: 0, next_at: 0.0, release: None })
+    }
+
+    fn drive(&mut self, ctx: &egui::Context, raw: &mut egui::RawInput) {
+        let now = raw.time.unwrap_or_else(|| ctx.input(|i| i.time));
+        if (now * 2.0).floor() != ((now - 0.05) * 2.0).floor() {
+            eprintln!("[script] tick {now:.1} focused={:?}", raw.focused);
+        }
+        ctx.request_repaint_after(std::time::Duration::from_millis(50));
+        let m = egui::Modifiers::NONE;
+        if let Some((pos, button)) = self.release.take() {
+            raw.events.push(egui::Event::PointerButton { pos, button, pressed: false, modifiers: m });
+            return;
+        }
+        if now < self.next_at || self.idx >= self.lines.len() {
+            return;
+        }
+        let line = self.lines[self.idx].clone();
+        self.idx += 1;
+        eprintln!("[script] {line}");
+        let mut parts = line.splitn(2, ' ');
+        let cmd = parts.next().unwrap_or("");
+        let arg = parts.next().unwrap_or("").to_string();
+        let xy = |a: &str| -> Pos2 {
+            let v: Vec<f32> = a.split_whitespace().filter_map(|x| x.parse().ok()).collect();
+            pos2(*v.first().unwrap_or(&0.0), *v.get(1).unwrap_or(&0.0))
+        };
+        match cmd {
+            "wait" => self.next_at = now + arg.parse::<f64>().unwrap_or(1.0),
+            "move" => raw.events.push(egui::Event::PointerMoved(xy(&arg))),
+            "click" | "rclick" => {
+                let p = xy(&arg);
+                let b = if cmd == "click" { egui::PointerButton::Primary } else { egui::PointerButton::Secondary };
+                raw.events.push(egui::Event::PointerMoved(p));
+                raw.events.push(egui::Event::PointerButton { pos: p, button: b, pressed: true, modifiers: m });
+                self.release = Some((p, b));
+                self.next_at = now + 0.3;
+            }
+            "key" => {
+                let (shift, name) = match arg.strip_prefix("shift+") {
+                    Some(n) => (true, n.to_string()),
+                    None => (false, arg.clone()),
+                };
+                if let Some(key) = egui::Key::from_name(&name) {
+                    let modifiers = egui::Modifiers { shift, ..Default::default() };
+                    raw.events.push(egui::Event::Key { key, physical_key: None, pressed: true, repeat: false, modifiers });
+                    raw.events.push(egui::Event::Key { key, physical_key: None, pressed: false, repeat: false, modifiers });
+                }
+                self.next_at = now + 0.3;
+            }
+            "text" => {
+                raw.events.push(egui::Event::Text(arg));
+                self.next_at = now + 0.3;
+            }
+            "shot" => {
+                ctx.send_viewport_cmd(egui::ViewportCommand::Screenshot(egui::ScreenshotCallback::new(move |img| {
+                    let [w, h] = img.resolution();
+                    if let Some(buf) = image::RgbaImage::from_raw(w as u32, h as u32, img.as_raw().to_vec()) {
+                        let _ = buf.save(&arg);
+                    }
+                })));
+                self.next_at = now + 0.5;
+            }
+            "quit" => ctx.send_viewport_cmd(egui::ViewportCommand::Close),
+            _ => {}
+        }
+    }
 }

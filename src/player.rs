@@ -52,6 +52,14 @@ pub struct Engine {
     last_size: (i32, i32),
 }
 
+impl Drop for Engine {
+    fn drop(&mut self) {
+        // Never let the handle go before the render context (libmpv aborts).
+        self.render = None;
+        self.mpv = None;
+    }
+}
+
 impl Engine {
     pub fn new(cc: &eframe::CreationContext, cfg: &Config) -> Self {
         use raw_window_handle::{HasDisplayHandle, RawDisplayHandle};
@@ -176,6 +184,17 @@ impl Engine {
 
     pub fn textures(&self) -> Option<(egui::TextureId, egui::TextureId)> {
         self.surface.as_ref().map(|s| (s.main_id, s.blur_id))
+    }
+
+    /// Tear down in the order libmpv requires: render context (needs the GL
+    /// context current, so call from `on_exit`), then GL targets, then the handle.
+    pub fn shutdown(&mut self) {
+        if let Some(m) = &self.mpv {
+            let _ = m.command(&["stop"]);
+        }
+        self.render = None;
+        self.surface = None;
+        self.mpv = None;
     }
 
     pub fn stop(&mut self) {
