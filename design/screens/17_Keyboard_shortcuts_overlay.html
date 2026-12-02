@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<title>Kino — Keyboard shortcuts</title>
+<script src="a254e0e8-e3cd-477b-9ed1-455b1665edc5"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+
+<style>
+body{margin:0;background:#000000}
+a{color:inherit;text-decoration:none}a:hover{color:#FFFFFF}
+button{font:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="min-height: 100vh; box-sizing: border-box; display: flex; align-items: center; justify-content: center; padding: 40px 20px; color: #F5F5F7; font-family: Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif; font-size: 15px; line-height: 1.4; letter-spacing: -0.01em; background: linear-gradient(180deg, rgba(0,0,0,0.72) 0%, rgba(0,0,0,0.72) 100%), radial-gradient(40% 50% at 30% 20%, #1F5A6B 0%, rgba(31,90,107,0) 100%), linear-gradient(180deg, #0E2A3A 0%, #000000 70%)">
+
+<div role="dialog" aria-modal="true" aria-labelledby="ks-h" style="width: min(980px, 100%); box-sizing: border-box; display: flex; flex-direction: column; gap: 24px; padding: 24px; background: rgba(38,38,40,0.88); backdrop-filter: blur(30px) saturate(1.6); -webkit-backdrop-filter: blur(30px) saturate(1.6); border-radius: 22px; box-shadow: 0 32px 80px rgba(0,0,0,0.6), inset 0 0 0 1px rgba(255,255,255,0.1)">
+
+<div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<h1 id="ks-h" style="margin: 0; font-size: 28px; font-weight: 700; letter-spacing: -0.035em; line-height: 1.1">Keyboard shortcuts</h1>
+<span style="color: #C2C2C8">Press ? anywhere to open this. Every shortcut can be changed in Settings.</span>
+</div>
+<a href="Settings.dc.html" aria-label="Close" style="flex: 0 0 44px; height: 44px; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.12); border-radius: 50%">
+<svg aria-hidden="true" width="16" height="16" sc-camel-view-box="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4.5 4.5l9 9"></path><path d="M13.5 4.5l-9 9"></path></svg>
+</a>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 24px 36px">
+<sc-for list="{{groups}}" as="grp" hint-placeholder-count="3">
+<section style="display: flex; flex-direction: column">
+<h2 style="margin: 0 0 6px; font-size: 13px; font-weight: 600; color: #C2C2C8">{{grp.name}}</h2>
+<sc-for list="{{grp.rows}}" as="row" hint-placeholder-count="8">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 44px; border-top: 1px solid rgba(255,255,255,0.12)">
+<span>{{row.label}}</span>
+<span style="flex: 0 0 auto; display: flex; align-items: center; gap: 4px">
+<sc-for list="{{row.keys}}" as="k" hint-placeholder-count="1">
+<kbd style="min-width: 28px; height: 28px; box-sizing: border-box; padding: 0 8px; display: flex; align-items: center; justify-content: center; background: #48484A; border-radius: 7px; box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), 0 1px 0 rgba(0,0,0,0.5); font-family: inherit; font-size: 13px; font-weight: 600; color: #FFFFFF">{{k}}</kbd>
+</sc-for>
+</span>
+</div>
+</sc-for>
+</section>
+</sc-for>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px">
+<span style="font-size: 13px; color: #C2C2C8">Two keys side by side are alternatives, except with Shift, which is held.</span>
+<a href="Settings.dc.html" style="display: flex; align-items: center; min-height: 48px; padding: 0 22px; background: rgba(255,255,255,0.16); border-radius: 14px; font-weight: 600">Customise in Settings</a>
+</div>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script="" data-props="{&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:1040}}">
+class Component extends DCLogic {
+renderVals() {
+const mk = (name, rows) => ({ name: name, rows: rows.map((r) => ({ label: r[0], keys: r.slice(1) })) });
+return { groups: [
+mk('Player', [
+['Play or pause', 'Space', 'K'], ['Back 10 seconds', '←', 'J'], ['Forward 10 seconds', '→', 'L'],
+['Previous chapter', 'Shift', '←'], ['Next chapter', 'Shift', '→'], ['Volume', '↑', '↓'], ['Mute', 'M'],
+['Full screen', 'F'], ['Subtitles on or off', 'C'], ['Audio and subtitles menu', 'S'], ['Next episode', 'N'], ['Close player', 'Esc']
+]),
+mk('Browsing', [
+['Search', '/'], ['Home', '1'], ['Films', '2'], ['Series', '3'], ['Move between cards', '←', '↑', '↓', '→'],
+['Open', 'Enter'], ['Back', 'Backspace'], ['Grid or list view', 'V'], ['Settings', ',']
+]),
+mk('On the selected title', [
+['Play', 'P'], ['Play from the beginning', 'Shift', 'P'], ['Watched or unwatched', 'W'], ['Add to watchlist', 'A'],
+['Media info', 'I'], ['More actions', 'Menu'], ['Show shortcuts', '?']
+])
+] };
+}
+}
+</script>
+
+
+</body></html>

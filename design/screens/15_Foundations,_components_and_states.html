@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<title>Kino — Foundations, components and states</title>
+<script src="543bd65e-c132-4f2a-be91-eab9295711f1"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+
+<style>
+body{margin:0;background:#000000}
+a{color:inherit;text-decoration:none}a:hover{color:#FFFFFF}
+button{font:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="min-height: 100vh; box-sizing: border-box; padding: 56px clamp(20px, 4.5vw, 64px) 72px; display: flex; flex-direction: column; gap: 56px; background: #000000; color: #F5F5F7; font-family: Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif; font-size: 15px; line-height: 1.4; letter-spacing: -0.01em">
+
+<h1 style="margin: 0; font-size: 44px; font-weight: 700; letter-spacing: -0.04em; line-height: 1.05">Foundations, components and states</h1>
+
+<section aria-labelledby="c-h" style="display: flex; flex-direction: column; gap: 16px">
+<h2 id="c-h" style="margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.02em">Colour</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr)); gap: 16px">
+<sc-for list="{{colors}}" as="c" hint-placeholder-count="9">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div aria-hidden="true" style="height: 72px; border-radius: 12px; background: {{c.hex}}; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.16)"></div>
+<span style="display: flex; flex-direction: column"><span style="font-weight: 600">{{c.name}}</span><span style="font-size: 13px; color: #A1A1A6">{{c.hex}} · {{c.use}}</span></span>
+</div>
+</sc-for>
+</div>
+</section>
+
+<section aria-labelledby="t-h" style="display: flex; flex-direction: column; gap: 8px">
+<h2 id="t-h" style="margin: 0 0 8px; font-size: 22px; font-weight: 700; letter-spacing: -0.02em">Type, Inter</h2>
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 24px; padding: 12px 0; border-top: 1px solid rgba(255,255,255,0.12)"><span style="flex: 0 0 220px; font-size: 13px; color: #A1A1A6">Hero title · 84/0.98 · 700 · −4.5%</span><span style="font-size: 84px; font-weight: 700; line-height: 0.98; letter-spacing: -0.045em">The Salt Road</span></div>
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 24px; padding: 12px 0; border-top: 1px solid rgba(255,255,255,0.12)"><span style="flex: 0 0 220px; font-size: 13px; color: #A1A1A6">Page title · 44/1.05 · 700 · −4%</span><span style="font-size: 44px; font-weight: 700; line-height: 1.05; letter-spacing: -0.04em">Films</span></div>
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 24px; padding: 12px 0; border-top: 1px solid rgba(255,255,255,0.12)"><span style="flex: 0 0 220px; font-size: 13px; color: #A1A1A6">Shelf heading · 22 · 700 · −2%</span><span style="font-size: 22px; font-weight: 700; letter-spacing: -0.02em">Continue watching</span></div>
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 24px; padding: 12px 0; border-top: 1px solid rgba(255,255,255,0.12)"><span style="flex: 0 0 220px; font-size: 13px; color: #A1A1A6">Lead and buttons · 17/1.45 · 400 or 600</span><span style="font-size: 17px; line-height: 1.45">A long-haul driver agrees to carry one last unlisted load.</span></div>
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 24px; padding: 12px 0; border-top: 1px solid rgba(255,255,255,0.12)"><span style="flex: 0 0 220px; font-size: 13px; color: #A1A1A6">Body · 15/1.4 · 400, 500, 600</span><span>S2, E4 · The Signal Box</span></div>
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 24px; padding: 12px 0; border-top: 1px solid rgba(255,255,255,0.12)"><span style="flex: 0 0 220px; font-size: 13px; color: #A1A1A6">Caption · 13 · 400 or 600</span><span style="font-size: 13px; color: #A1A1A6">2021 · Drama · 48 min left</span></div>
+<p style="margin: 8px 0 0; color: #A1A1A6; max-width: 80ch">Radius: 12 posters and thumbnails, 14 buttons and landscape cards, 16 to 22 panels and menus, full for pills and round buttons. Spacing steps: 4, 8, 12, 16, 20, 28, 48, 64. Glass surfaces: 62 to 82 percent grey fill over a 24 to 30 px blur, with a 1 px inner highlight at 10 percent white.</p>
+</section>
+
+<section aria-labelledby="b-h" style="display: flex; flex-direction: column; gap: 16px">
+<h2 id="b-h" style="margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.02em">Buttons</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(190px, 100%), 1fr)); gap: 24px 20px">
+<div style="display: flex; flex-direction: column; align-items: flex-start; gap: 8px"><button type="button" style="min-height: 52px; padding: 0 28px; background: #FFFFFF; color: #000000; border: 0; border-radius: 14px; font-weight: 600; font-size: 17px">Resume</button><span style="font-size: 13px; color: #A1A1A6">Primary</span></div>
+<div style="display: flex; flex-direction: column; align-items: flex-start; gap: 8px"><button type="button" style="min-height: 52px; padding: 0 28px; background: #E3E3E8; color: #000000; border: 0; border-radius: 14px; font-weight: 600; font-size: 17px; transform: scale(1.03)">Resume</button><span style="font-size: 13px; color: #A1A1A6">Hover: 3% larger, slightly dimmed</span></div>
+<div style="display: flex; flex-direction: column; align-items: flex-start; gap: 8px"><button type="button" style="min-height: 52px; padding: 0 28px; background: #C2C2C8; color: #000000; border: 0; border-radius: 14px; font-weight: 600; font-size: 17px; transform: scale(0.97)">Resume</button><span style="font-size: 13px; color: #A1A1A6">Pressed: 3% smaller</span></div>
+<div style="display: flex; flex-direction: column; align-items: flex-start; gap: 8px"><button type="button" style="min-height: 52px; padding: 0 28px; background: #FFFFFF; color: #000000; border: 0; border-radius: 14px; font-weight: 600; font-size: 17px; box-shadow: 0 0 0 3px #000000, 0 0 0 6px #6CB4FF">Resume</button><span style="font-size: 13px; color: #A1A1A6">Keyboard focus: blue ring</span></div>
+<div style="display: flex; flex-direction: column; align-items: flex-start; gap: 8px"><button type="button" disabled="" style="min-height: 52px; padding: 0 28px; background: #2C2C2E; color: #8E8E93; border: 0; border-radius: 14px; font-weight: 600; font-size: 17px; cursor: default">Resume</button><span style="font-size: 13px; color: #A1A1A6">Disabled</span></div>
+<div style="display: flex; flex-direction: column; align-items: flex-start; gap: 8px"><button type="button" style="min-height: 52px; padding: 0 24px; background: #2C2C2E; color: #F5F5F7; border: 0; border-radius: 14px; font-weight: 600; font-size: 17px">Trailer</button><span style="font-size: 13px; color: #A1A1A6">Secondary, glass over artwork</span></div>
+<div style="display: flex; flex-direction: column; align-items: flex-start; gap: 8px"><button type="button" aria-label="Add to watchlist" style="width: 52px; height: 52px; display: flex; align-items: center; justify-content: center; background: #2C2C2E; color: #F5F5F7; border: 0; border-radius: 50%"><svg aria-hidden="true" width="18" height="18" sc-camel-view-box="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 3.5v11"></path><path d="M3.5 9h11"></path></svg></button><span style="font-size: 13px; color: #A1A1A6">Icon button</span></div>
+<div style="display: flex; flex-direction: column; align-items: flex-start; gap: 8px"><button type="button" aria-label="In watchlist, remove" aria-pressed="true" style="width: 52px; height: 52px; display: flex; align-items: center; justify-content: center; background: #F5F5F7; color: #000000; border: 0; border-radius: 50%"><svg aria-hidden="true" width="18" height="18" sc-camel-view-box="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 9.5 7.5 13.5 14.5 5"></path></svg></button><span style="font-size: 13px; color: #A1A1A6">Icon button, on</span></div>
+</div>
+</section>
+
+<section aria-labelledby="k-h" style="display: flex; flex-direction: column; gap: 16px">
+<h2 id="k-h" style="margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.02em">Poster card states and context menu</h2>
+<div style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 32px 24px">
+
+<div style="flex: 0 0 180px; display: flex; flex-direction: column; gap: 10px">
+<div style="position: relative; aspect-ratio: 2 / 3; border-radius: 12px; overflow: hidden; background: linear-gradient(180deg, rgba(0,0,0,0) 50%, rgba(0,0,0,0.82) 100%), radial-gradient(70% 36% at 50% 60%, #F4D58D 0%, rgba(244,213,141,0) 100%), linear-gradient(180deg, #0B1D3A 0%, #16345E 60%, #050A14 100%)"><span style="position: absolute; left: 14px; right: 14px; bottom: 14px; font-size: 19px; font-weight: 700; line-height: 1.05; letter-spacing: -0.03em">Night Ferry</span></div>
+<span style="font-size: 13px; color: #A1A1A6">Default</span>
+</div>
+
+<div style="flex: 0 0 180px; display: flex; flex-direction: column; gap: 10px">
+<div style="position: relative; aspect-ratio: 2 / 3; border-radius: 12px; overflow: hidden; transform: scale(1.04); box-shadow: 0 0 0 3px #FFFFFF, 0 24px 48px rgba(0,0,0,0.6); background: linear-gradient(180deg, rgba(0,0,0,0) 50%, rgba(0,0,0,0.82) 100%), radial-gradient(70% 36% at 50% 60%, #F4D58D 0%, rgba(244,213,141,0) 100%), linear-gradient(180deg, #0B1D3A 0%, #16345E 60%, #050A14 100%)">
+<span aria-hidden="true" style="position: absolute; left: 50%; top: 40%; width: 56px; height: 56px; margin: -28px 0 0 -28px; display: flex; align-items: center; justify-content: center; background: rgba(38,38,40,0.62); border-radius: 50%"><svg width="20" height="20" sc-camel-view-box="0 0 16 16" fill="#FFFFFF"><path d="M4 2.2v11.6a.6.6 0 0 0 .9.5l9.3-5.8a.6.6 0 0 0 0-1L4.9 1.7a.6.6 0 0 0-.9.5z"></path></svg></span>
+<span style="position: absolute; left: 14px; right: 14px; bottom: 14px; font-size: 19px; font-weight: 700; line-height: 1.05; letter-spacing: -0.03em">Night Ferry</span></div>
+<span style="font-size: 13px; color: #A1A1A6">Hover or focus: 4% lift, white ring, play</span>
+</div>
+
+<div style="flex: 0 0 180px; display: flex; flex-direction: column; gap: 10px">
+<div style="position: relative; aspect-ratio: 2 / 3; border-radius: 12px; overflow: hidden; background: linear-gradient(180deg, rgba(0,0,0,0) 50%, rgba(0,0,0,0.82) 100%), radial-gradient(70% 36% at 50% 60%, #F4D58D 0%, rgba(244,213,141,0) 100%), linear-gradient(180deg, #0B1D3A 0%, #16345E 60%, #050A14 100%)"><span style="position: absolute; left: 14px; right: 14px; bottom: 18px; font-size: 19px; font-weight: 700; line-height: 1.05; letter-spacing: -0.03em">Night Ferry</span>
+<div aria-hidden="true" style="position: absolute; left: 14px; right: 14px; bottom: 8px; height: 3px; background: rgba(255,255,255,0.3); border-radius: 2px"><div style="width: 45%; height: 3px; background: #FFFFFF; border-radius: 2px"></div></div></div>
+<span style="font-size: 13px; color: #A1A1A6">In progress</span>
+</div>
+
+<div style="flex: 0 0 180px; display: flex; flex-direction: column; gap: 10px">
+<div style="position: relative; aspect-ratio: 2 / 3; border-radius: 12px; overflow: hidden; background: linear-gradient(180deg, rgba(0,0,0,0) 50%, rgba(0,0,0,0.82) 100%), radial-gradient(70% 36% at 50% 60%, #F4D58D 0%, rgba(244,213,141,0) 100%), linear-gradient(180deg, #0B1D3A 0%, #16345E 60%, #050A14 100%)">
+<span aria-hidden="true" style="position: absolute; right: 10px; top: 10px; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; background: #F5F5F7; color: #000000; border-radius: 50%"><svg width="12" height="12" sc-camel-view-box="0 0 18 18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 9.5 7.5 13.5 14.5 5"></path></svg></span>
+<span style="position: absolute; left: 14px; right: 14px; bottom: 14px; font-size: 19px; font-weight: 700; line-height: 1.05; letter-spacing: -0.03em">Night Ferry</span></div>
+<span style="font-size: 13px; color: #A1A1A6">Watched</span>
+</div>
+
+<div style="flex: 0 0 180px; display: flex; flex-direction: column; gap: 10px">
+<div style="position: relative; aspect-ratio: 2 / 3; border-radius: 12px; overflow: hidden; background: linear-gradient(180deg, rgba(0,0,0,0) 50%, rgba(0,0,0,0.82) 100%), linear-gradient(160deg, #0E2A3A 0%, #1F5A6B 55%, #C7D9D4 100%)">
+<span aria-hidden="true" style="position: absolute; right: 10px; top: 10px; min-width: 24px; height: 24px; box-sizing: border-box; padding: 0 7px; display: flex; align-items: center; justify-content: center; background: #F5F5F7; color: #000000; border-radius: 12px; font-size: 13px; font-weight: 700">9</span>
+<span style="position: absolute; left: 14px; right: 14px; bottom: 14px; font-size: 19px; font-weight: 700; line-height: 1.05; letter-spacing: -0.03em">Northern Line</span></div>
+<span style="font-size: 13px; color: #A1A1A6">Series, unwatched count</span>
+</div>
+
+<div style="flex: 0 0 180px; display: flex; flex-direction: column; gap: 10px">
+<div aria-hidden="true" style="aspect-ratio: 2 / 3; border-radius: 12px; background: #1C1C1E"></div>
+<div aria-hidden="true" style="width: 60%; height: 12px; border-radius: 6px; background: #1C1C1E"></div>
+<span style="font-size: 13px; color: #A1A1A6">Loading, soft pulse</span>
+</div>
+
+<div style="flex: 0 1 280px; display: flex; flex-direction: column; gap: 10px">
+<div role="menu" aria-label="Item actions" style="box-sizing: border-box; padding: 6px; display: flex; flex-direction: column; background: #2C2C2E; border-radius: 16px; box-shadow: 0 24px 60px rgba(0,0,0,0.6), inset 0 0 0 1px rgba(255,255,255,0.1)">
+<button type="button" role="menuitem" style="min-height: 44px; padding: 0 12px; background: rgba(255,255,255,0.12); color: #F5F5F7; border: 0; border-radius: 10px; font-weight: 600; text-align: left">Play</button>
+<button type="button" role="menuitem" style="min-height: 44px; padding: 0 12px; background: none; color: #F5F5F7; border: 0; border-radius: 10px; text-align: left">Play from the beginning</button>
+<button type="button" role="menuitem" style="min-height: 44px; padding: 0 12px; background: none; color: #F5F5F7; border: 0; border-radius: 10px; text-align: left">Add to watchlist</button>
+<button type="button" role="menuitem" style="min-height: 44px; padding: 0 12px; background: none; color: #F5F5F7; border: 0; border-radius: 10px; text-align: left">Mark as watched</button>
+<button type="button" role="menuitem" style="min-height: 44px; padding: 0 12px; background: none; color: #F5F5F7; border: 0; border-radius: 10px; text-align: left">Add to collection</button>
+<div aria-hidden="true" style="height: 1px; margin: 6px 12px; background: rgba(255,255,255,0.14)"></div>
+<button type="button" role="menuitem" style="min-height: 44px; padding: 0 12px; background: none; color: #F5F5F7; border: 0; border-radius: 10px; text-align: left">Media info</button>
+<button type="button" role="menuitem" style="min-height: 44px; padding: 0 12px; background: none; color: #FF8A84; border: 0; border-radius: 10px; text-align: left">Delete from server</button>
+</div>
+<span style="font-size: 13px; color: #A1A1A6">Right-click or long-press menu, first item highlighted</span>
+</div>
+
+</div>
+</section>
+
+<section aria-labelledby="n-h" style="display: flex; flex-direction: column; gap: 16px">
+<h2 id="n-h" style="margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.02em">Toasts and in-player prompts</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 16px">
+<div role="status" style="display: flex; align-items: center; gap: 16px; min-height: 52px; padding: 0 8px 0 20px; background: #2C2C2E; border-radius: 26px"><span>Marked as watched</span><button type="button" style="min-height: 44px; padding: 0 14px; background: none; border: 0; color: #FFFFFF; font-weight: 600">Undo</button></div>
+<div role="status" style="display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 20px; background: #2C2C2E; border-radius: 26px"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 50%; background: #FFB340"></span><span>Connection lost. Reconnecting.</span></div>
+<button type="button" style="min-height: 52px; padding: 0 24px; background: #FFFFFF; color: #000000; border: 0; border-radius: 14px; font-weight: 600; font-size: 17px">Skip intro</button>
+<div role="status" style="display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 20px; background: #2C2C2E; border-radius: 26px"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 50%; background: #FFB340"></span><span>Transcoding to 1080p, this file can't play directly here</span></div>
+</div>
+</section>
+
+<section aria-labelledby="e-h" style="display: flex; flex-direction: column; gap: 16px">
+<h2 id="e-h" style="margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.02em">Empty and error states</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 20px">
+
+<div style="min-height: 300px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 32px 24px; background: #0E0E10; border-radius: 22px; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.1); text-align: center">
+<svg aria-hidden="true" width="36" height="36" sc-camel-view-box="0 0 36 36" fill="none" stroke="#A1A1A6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="7" width="26" height="9" rx="3"></rect><rect x="5" y="20" width="26" height="9" rx="3"></rect><path d="M10 11.5h.1"></path><path d="M10 24.5h.1"></path><path d="M4 32 32 4"></path></svg>
+<span style="font-size: 20px; font-weight: 700; letter-spacing: -0.03em">Can't reach your server</span>
+<span style="color: #A1A1A6; max-width: 32ch">It may be off or on another network. Kino will keep trying.</span>
+<div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; padding-top: 6px"><button type="button" style="min-height: 48px; padding: 0 22px; background: #FFFFFF; color: #000000; border: 0; border-radius: 14px; font-weight: 600">Try again</button><button type="button" style="min-height: 48px; padding: 0 22px; background: #2C2C2E; color: #F5F5F7; border: 0; border-radius: 14px; font-weight: 600">Change server</button></div>
+</div>
+
+<div style="min-height: 300px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 32px 24px; background: #0E0E10; border-radius: 22px; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.1); text-align: center">
+<svg aria-hidden="true" width="36" height="36" sc-camel-view-box="0 0 36 36" fill="none" stroke="#A1A1A6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="5" width="16" height="24" rx="3"></rect><path d="M26 9v20"></path><path d="M30 12v17"></path></svg>
+<span style="font-size: 20px; font-weight: 700; letter-spacing: -0.03em">Nothing in Films yet</span>
+<span style="color: #A1A1A6; max-width: 32ch">Titles appear here once your server has scanned this library.</span>
+<div style="padding-top: 6px"><button type="button" style="min-height: 48px; padding: 0 22px; background: #2C2C2E; color: #F5F5F7; border: 0; border-radius: 14px; font-weight: 600">Scan library now</button></div>
+</div>
+
+<div style="min-height: 300px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 32px 24px; background: #0E0E10; border-radius: 22px; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.1); text-align: center">
+<svg aria-hidden="true" width="36" height="36" sc-camel-view-box="0 0 36 36" fill="none" stroke="#A1A1A6" stroke-width="2" stroke-linecap="round"><circle cx="16" cy="16" r="10"></circle><path d="M24 24l7 7"></path></svg>
+<span style="font-size: 20px; font-weight: 700; letter-spacing: -0.03em">No results for "slat road"</span>
+<span style="color: #A1A1A6; max-width: 32ch">Check the spelling, or try a person or a genre.</span>
+<div style="padding-top: 6px"><button type="button" style="min-height: 48px; padding: 0 22px; background: #2C2C2E; color: #F5F5F7; border: 0; border-radius: 14px; font-weight: 600">Clear search</button></div>
+</div>
+
+<div style="min-height: 300px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 32px 24px; background: #0E0E10; border-radius: 22px; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.1); text-align: center">
+<svg aria-hidden="true" width="36" height="36" sc-camel-view-box="0 0 36 36" fill="none" stroke="#FF8A84" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 5 33 30H3z"></path><path d="M18 14v8"></path><path d="M18 26h.1"></path></svg>
+<span style="font-size: 20px; font-weight: 700; letter-spacing: -0.03em">This file couldn't be played</span>
+<span style="color: #A1A1A6; max-width: 32ch">The server stopped the stream. Trying a converted version usually works.</span>
+<div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; padding-top: 6px"><button type="button" style="min-height: 48px; padding: 0 22px; background: #FFFFFF; color: #000000; border: 0; border-radius: 14px; font-weight: 600">Play converted</button><button type="button" style="min-height: 48px; padding: 0 22px; background: #2C2C2E; color: #F5F5F7; border: 0; border-radius: 14px; font-weight: 600">Media info</button></div>
+</div>
+
+</div>
+</section>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script="" data-props="{&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:2960}}">
+class Component extends DCLogic {
+renderVals() {
+return { colors: [
+{ name: 'Ground', hex: '#000000', use: 'page' },
+{ name: 'Sunken', hex: '#0E0E10', use: 'empty states' },
+{ name: 'Surface', hex: '#1C1C1E', use: 'panels, fields' },
+{ name: 'Raised', hex: '#2C2C2E', use: 'menus, controls' },
+{ name: 'Text', hex: '#F5F5F7', use: 'primary' },
+{ name: 'Text 2', hex: '#A1A1A6', use: 'secondary' },
+{ name: 'Action', hex: '#FFFFFF', use: 'primary button, progress' },
+{ name: 'Positive', hex: '#5BD27A', use: 'connected, switch on' },
+{ name: 'Warning', hex: '#FFB340', use: 'reconnecting' },
+{ name: 'Danger', hex: '#FF8A84', use: 'errors, delete' },
+{ name: 'Focus', hex: '#6CB4FF', use: 'keyboard ring' }
+] };
+}
+}
+</script>
+
+
+</body></html>

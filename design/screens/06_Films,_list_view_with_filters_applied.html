@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<title>Kino — Films, list view with filters</title>
+<script src="76150213-22cb-455c-b212-4b748c66ec18"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+
+<style>
+body{margin:0;background:#000000}
+a{color:inherit;text-decoration:none}a:hover{color:#FFFFFF}
+button{font:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #000000; color: #F5F5F7; font-family: Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif; font-size: 15px; line-height: 1.4; letter-spacing: -0.01em">
+
+<header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; padding: 20px clamp(20px, 4.5vw, 64px)">
+<a href="Main.dc.html" style="font-weight: 700; font-size: 19px; letter-spacing: -0.03em">Kino</a>
+<nav aria-label="Libraries" style="display: flex; flex-wrap: wrap; gap: 2px; padding: 4px; background: #1C1C1E; border-radius: 26px">
+<a href="Main.dc.html" style="display: flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 22px; font-weight: 500">Home</a>
+<a href="Library.dc.html" style="display: flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 22px; background: rgba(255,255,255,0.18); font-weight: 600">Films</a>
+<a href="Series.dc.html" style="display: flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 22px; font-weight: 500">Series</a>
+<a href="Search.dc.html" aria-label="Search" style="display: flex; align-items: center; justify-content: center; min-height: 44px; width: 48px; border-radius: 22px">
+<svg aria-hidden="true" width="18" height="18" sc-camel-view-box="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="8" cy="8" r="5"></circle><path d="M12 12l3.5 3.5"></path></svg>
+</a>
+</nav>
+<a href="Settings.dc.html" aria-label="Account and settings" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; background: #1C1C1E; border-radius: 50%; font-weight: 600">A</a>
+</header>
+
+<main style="padding: 24px clamp(20px, 4.5vw, 64px) 72px; display: flex; flex-direction: column; gap: 20px">
+
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px">
+<h1 style="margin: 0; font-size: 44px; font-weight: 700; letter-spacing: -0.04em; line-height: 1.05">Films</h1>
+<span style="color: #A1A1A6">34 of 248 match</span>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px">
+<div role="group" aria-label="Filters" style="display: flex; flex-wrap: wrap; gap: 8px">
+<button type="button" aria-pressed="false" style="min-height: 44px; padding: 0 18px; background: #1C1C1E; color: #F5F5F7; border: 0; border-radius: 22px; font-weight: 500">All</button>
+<button type="button" aria-pressed="true" style="min-height: 44px; padding: 0 18px; background: #F5F5F7; color: #000000; border: 0; border-radius: 22px; font-weight: 600">Unwatched</button>
+<button type="button" aria-pressed="false" style="min-height: 44px; padding: 0 18px; background: #1C1C1E; color: #F5F5F7; border: 0; border-radius: 22px; font-weight: 500">Watchlist</button>
+<button type="button" aria-pressed="false" style="min-height: 44px; padding: 0 18px; background: #1C1C1E; color: #F5F5F7; border: 0; border-radius: 22px; font-weight: 500">4K</button>
+<button type="button" aria-haspopup="menu" style="display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; background: #F5F5F7; color: #000000; border: 0; border-radius: 22px; font-weight: 600"><span>Genre · 2</span>
+<svg aria-hidden="true" width="14" height="14" sc-camel-view-box="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 6l3.5 3.5L11.5 6"></path></svg></button>
+<button type="button" aria-haspopup="menu" style="display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; background: #F5F5F7; color: #000000; border: 0; border-radius: 22px; font-weight: 600"><span>2015 to 2024</span>
+<svg aria-hidden="true" width="14" height="14" sc-camel-view-box="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 6l3.5 3.5L11.5 6"></path></svg></button>
+<button type="button" style="min-height: 44px; padding: 0 12px; background: none; color: #C2C2C8; border: 0; text-decoration: underline; text-underline-offset: 3px">Clear filters</button>
+</div>
+<div style="display: flex; align-items: center; gap: 8px">
+<button type="button" aria-haspopup="menu" style="display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; background: #1C1C1E; color: #F5F5F7; border: 0; border-radius: 22px; font-weight: 500"><span style="color: #A1A1A6">Sort</span><span>Title</span>
+<svg aria-hidden="true" width="14" height="14" sc-camel-view-box="0 0 16 16" fill="none" stroke="#A1A1A6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 6l3.5 3.5L11.5 6"></path></svg></button>
+<a href="Library.dc.html" aria-label="Grid view" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #A1A1A6; border-radius: 50%">
+<svg aria-hidden="true" width="16" height="16" sc-camel-view-box="0 0 16 16" fill="currentColor"><rect x="1.5" y="1.5" width="5.5" height="5.5" rx="1.5"></rect><rect x="9" y="1.5" width="5.5" height="5.5" rx="1.5"></rect><rect x="1.5" y="9" width="5.5" height="5.5" rx="1.5"></rect><rect x="9" y="9" width="5.5" height="5.5" rx="1.5"></rect></svg></a>
+<button type="button" aria-label="List view" aria-pressed="true" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; background: #2C2C2E; color: #F5F5F7; border: 0; border-radius: 50%">
+<svg aria-hidden="true" width="16" height="16" sc-camel-view-box="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2.5 4h11"></path><path d="M2.5 8h11"></path><path d="M2.5 12h11"></path></svg></button>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; padding: 10px 0; font-size: 13px; font-weight: 600; color: #A1A1A6">
+<span style="flex: 1 1 280px">Title</span>
+<span style="flex: 0 0 64px">Year</span>
+<span style="flex: 0 0 104px">Runtime</span>
+<span style="flex: 0 0 64px">Quality</span>
+<span style="flex: 0 0 120px">Added</span>
+<span style="flex: 0 0 110px; text-align: right">Status</span>
+</div>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="8">
+<a href="Title.dc.html" style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; padding: 10px 12px; margin: 0 -12px; border-top: 1px solid rgba(255,255,255,0.12); background: {{r.rowBg}}">
+<span style="flex: 1 1 280px; min-width: 0; display: flex; align-items: center; gap: 16px">
+<span aria-hidden="true" style="flex: 0 0 44px; height: 66px; border-radius: 6px; background: {{r.bg}}"></span>
+<span style="display: flex; flex-direction: column"><span style="font-weight: 600">{{r.title}}</span><span style="font-size: 13px; color: #A1A1A6">{{r.genre}}</span></span>
+</span>
+<span style="flex: 0 0 64px; color: #C2C2C8; font-variant-numeric: tabular-nums">{{r.year}}</span>
+<span style="flex: 0 0 104px; color: #C2C2C8; font-variant-numeric: tabular-nums">{{r.run}}</span>
+<span style="flex: 0 0 64px"><span style="padding: 2px 7px; border: 1px solid rgba(255,255,255,0.5); border-radius: 6px; font-size: 11px; font-weight: 600; color: #E3E3E8">{{r.q}}</span></span>
+<span style="flex: 0 0 120px; color: #C2C2C8">{{r.added}}</span>
+<span style="flex: 0 0 110px; color: #C2C2C8; text-align: right">{{r.status}}</span>
+</a>
+</sc-for>
+</div>
+
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script="" data-props="{&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:1180}}">
+class Component extends DCLogic {
+renderVals() {
+const g = [
+'linear-gradient(180deg, #BFD8EE 0%, #E8E2B8 46%, #6E8B3D 54%, #2E4420 100%)',
+'linear-gradient(180deg, #F2EFE8 0%, #8A5A3C 100%)',
+'linear-gradient(180deg, #3A4A5A 0%, #10181F 100%)',
+'linear-gradient(180deg, #5A1A0E 0%, #FFB36B 100%)',
+'linear-gradient(180deg, #C9D6D3 0%, #2B4A4C 100%)',
+'linear-gradient(180deg, #5C1F33 0%, #12060B 100%)',
+'linear-gradient(180deg, #0B1D3A 0%, #F4D58D 100%)',
+'linear-gradient(180deg, #16254A 0%, #C7785A 100%)'
+];
+const data = [
+['A Field in March', 'Drama, Romance', '2024', '1 h 52 min', '4K', '3 days ago', 'Unwatched'],
+['Copperhead Lane', 'Drama, Western', '2022', '2 h 08 min', 'HD', '2 weeks ago', 'Unwatched'],
+['Hollow Year', 'Thriller, Horror', '2019', '1 h 38 min', 'HD', 'Last month', 'Unwatched'],
+['Kiln Fire', 'Drama', '2018', '1 h 44 min', '4K', 'Last month', 'Unwatched'],
+['Low Tide', 'Drama', '2023', '1 h 39 min', '4K', '2 months ago', '44 min left'],
+['Marrow', 'Thriller', '2018', '1 h 57 min', 'HD', '3 months ago', 'Unwatched'],
+['Night Ferry', 'Thriller', '2019', '2 h 01 min', '4K', '3 months ago', 'Unwatched'],
+['The Salt Road', 'Drama', '2021', '2 h 14 min', '4K', 'Last year', '48 min left']
+];
+return { rows: data.map((d, i) => ({ title: d[0], genre: d[1], year: d[2], run: d[3], q: d[4], added: d[5], status: d[6], bg: g[i], rowBg: i === 2 ? '#1C1C1E' : 'transparent' })) };
+}
+}
+</script>
+
+
+</body></html>

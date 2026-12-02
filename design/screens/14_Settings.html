@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<title>Kino — Settings</title>
+<script src="d1c57939-8236-4765-9038-408767751fe3"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+
+<style>
+body{margin:0;background:#000000}
+a{color:inherit;text-decoration:none}a:hover{color:#FFFFFF}
+button{font:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #000000; color: #F5F5F7; font-family: Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif; font-size: 15px; line-height: 1.4; letter-spacing: -0.01em">
+
+<header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; padding: 20px clamp(20px, 4.5vw, 64px)">
+<a href="Main.dc.html" style="font-weight: 700; font-size: 19px; letter-spacing: -0.03em">Kino</a>
+<nav aria-label="Libraries" style="display: flex; flex-wrap: wrap; gap: 2px; padding: 4px; background: #1C1C1E; border-radius: 26px">
+<a href="Main.dc.html" style="display: flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 22px; font-weight: 500">Home</a>
+<a href="Library.dc.html" style="display: flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 22px; font-weight: 500">Films</a>
+<a href="Series.dc.html" style="display: flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 22px; font-weight: 500">Series</a>
+<a href="Search.dc.html" aria-label="Search" style="display: flex; align-items: center; justify-content: center; min-height: 44px; width: 48px; border-radius: 22px">
+<svg aria-hidden="true" width="18" height="18" sc-camel-view-box="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="8" cy="8" r="5"></circle><path d="M12 12l3.5 3.5"></path></svg>
+</a>
+</nav>
+<a href="Settings.dc.html" aria-label="Account and settings" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; background: #F5F5F7; color: #000000; border-radius: 50%; font-weight: 600">A</a>
+</header>
+
+<div style="display: flex; flex-wrap: wrap; gap: 32px 56px; max-width: 1120px; margin: 0 auto; padding: 24px clamp(20px, 4.5vw, 64px) 72px">
+
+<nav aria-label="Settings sections" style="flex: 1 1 200px; display: flex; flex-direction: column; gap: 2px">
+<h1 style="margin: 0 0 16px; padding: 0 14px; font-size: 34px; font-weight: 700; letter-spacing: -0.04em">Settings</h1>
+<a href="#playback" aria-current="true" style="display: flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 10px; background: #2C2C2E; font-weight: 600">Playback</a>
+<a href="#subs" style="display: flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 10px; color: #C2C2C8">Audio and subtitles</a>
+<a href="#playback" style="display: flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 10px; color: #C2C2C8">Home screen</a>
+<a href="#playback" style="display: flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 10px; color: #C2C2C8">Appearance</a>
+<a href="#server" style="display: flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 10px; color: #C2C2C8">Server and account</a>
+<a href="#playback" style="display: flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 10px; color: #C2C2C8">Keyboard shortcuts</a>
+<a href="#playback" style="display: flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 10px; color: #C2C2C8">About</a>
+</nav>
+
+<main style="flex: 999 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 32px">
+
+<section id="playback" aria-labelledby="pb-h" style="display: flex; flex-direction: column; gap: 10px">
+<h2 id="pb-h" style="margin: 0; padding: 0 4px; font-size: 22px; font-weight: 700; letter-spacing: -0.02em">Playback</h2>
+<div style="display: flex; flex-direction: column; background: #1C1C1E; border-radius: 16px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px; min-height: 64px; padding: 8px 18px">
+<span style="display: flex; flex-direction: column"><span style="font-weight: 500">Quality</span><span style="font-size: 13px; color: #A1A1A6">Plays the original file whenever this device can.</span></span>
+<button type="button" style="display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; background: #2C2C2E; color: #F5F5F7; border: 0; border-radius: 12px"><span>Original, direct play</span>
+<svg aria-hidden="true" width="14" height="14" sc-camel-view-box="0 0 16 16" fill="none" stroke="#A1A1A6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 6l3.5 3.5L11.5 6"></path></svg></button>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px; min-height: 64px; padding: 8px 18px; border-top: 1px solid rgba(255,255,255,0.12)">
+<span style="display: flex; flex-direction: column"><span style="font-weight: 500">Away from home</span><span style="font-size: 13px; color: #A1A1A6">Limit used when you are not on the server's network.</span></span>
+<button type="button" style="display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; background: #2C2C2E; color: #F5F5F7; border: 0; border-radius: 12px"><span>1080p, 8 Mbps</span>
+<svg aria-hidden="true" width="14" height="14" sc-camel-view-box="0 0 16 16" fill="none" stroke="#A1A1A6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 6l3.5 3.5L11.5 6"></path></svg></button>
+</div>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; padding: 8px 18px; border-top: 1px solid rgba(255,255,255,0.12)">
+<span id="s-auto" style="font-weight: 500">Play next episode automatically</span>
+<button type="button" role="switch" aria-checked="true" aria-labelledby="s-auto" style="flex: 0 0 52px; height: 44px; display: flex; align-items: center; padding: 0; background: none; border: 0"><span style="width: 52px; height: 32px; box-sizing: border-box; display: flex; justify-content: flex-end; padding: 2px; background: #5BD27A; border-radius: 16px"><span style="width: 28px; height: 28px; background: #FFFFFF; border-radius: 50%"></span></span></button>
+</div>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; padding: 8px 18px; border-top: 1px solid rgba(255,255,255,0.12)">
+<span id="s-intro" style="display: flex; flex-direction: column"><span style="font-weight: 500">Skip intros automatically</span><span style="font-size: 13px; color: #A1A1A6">Otherwise a Skip intro button appears.</span></span>
+<button type="button" role="switch" aria-checked="false" aria-labelledby="s-intro" style="flex: 0 0 52px; height: 44px; display: flex; align-items: center; padding: 0; background: none; border: 0"><span style="width: 52px; height: 32px; box-sizing: border-box; display: flex; justify-content: flex-start; padding: 2px; background: #48484A; border-radius: 16px"><span style="width: 28px; height: 28px; background: #FFFFFF; border-radius: 50%"></span></span></button>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px; min-height: 64px; padding: 8px 18px; border-top: 1px solid rgba(255,255,255,0.12)">
+<span style="font-weight: 500">Skip buttons</span>
+<div role="radiogroup" aria-label="Skip length" style="display: flex; gap: 2px; padding: 3px; background: #2C2C2E; border-radius: 12px">
+<button type="button" role="radio" aria-checked="false" style="min-width: 56px; min-height: 44px; background: none; color: #F5F5F7; border: 0; border-radius: 9px">5 s</button>
+<button type="button" role="radio" aria-checked="true" style="min-width: 56px; min-height: 44px; background: #636366; color: #FFFFFF; border: 0; border-radius: 9px; font-weight: 600">10 s</button>
+<button type="button" role="radio" aria-checked="false" style="min-width: 56px; min-height: 44px; background: none; color: #F5F5F7; border: 0; border-radius: 9px">30 s</button>
+</div>
+</div>
+</div>
+</section>
+
+<section id="subs" aria-labelledby="sub-h" style="display: flex; flex-direction: column; gap: 10px">
+<h2 id="sub-h" style="margin: 0; padding: 0 4px; font-size: 22px; font-weight: 700; letter-spacing: -0.02em">Audio and subtitles</h2>
+<div style="display: flex; flex-direction: column; background: #1C1C1E; border-radius: 16px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px; min-height: 64px; padding: 8px 18px">
+<span style="font-weight: 500">Preferred audio language</span>
+<button type="button" style="display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; background: #2C2C2E; color: #F5F5F7; border: 0; border-radius: 12px"><span>Original language</span>
+<svg aria-hidden="true" width="14" height="14" sc-camel-view-box="0 0 16 16" fill="none" stroke="#A1A1A6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 6l3.5 3.5L11.5 6"></path></svg></button>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px; min-height: 64px; padding: 8px 18px; border-top: 1px solid rgba(255,255,255,0.12)">
+<span style="display: flex; flex-direction: column"><span style="font-weight: 500">Subtitles</span><span style="font-size: 13px; color: #A1A1A6">Shown when the audio is not in your language.</span></span>
+<button type="button" style="display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; background: #2C2C2E; color: #F5F5F7; border: 0; border-radius: 12px"><span>English, when needed</span>
+<svg aria-hidden="true" width="14" height="14" sc-camel-view-box="0 0 16 16" fill="none" stroke="#A1A1A6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 6l3.5 3.5L11.5 6"></path></svg></button>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px; min-height: 64px; padding: 8px 18px; border-top: 1px solid rgba(255,255,255,0.12)">
+<span style="font-weight: 500">Subtitle size</span>
+<div role="radiogroup" aria-label="Subtitle size" style="display: flex; gap: 2px; padding: 3px; background: #2C2C2E; border-radius: 12px">
+<button type="button" role="radio" aria-checked="false" style="min-width: 72px; min-height: 44px; background: none; color: #F5F5F7; border: 0; border-radius: 9px">Small</button>
+<button type="button" role="radio" aria-checked="true" style="min-width: 72px; min-height: 44px; background: #636366; color: #FFFFFF; border: 0; border-radius: 9px; font-weight: 600">Medium</button>
+<button type="button" role="radio" aria-checked="false" style="min-width: 72px; min-height: 44px; background: none; color: #F5F5F7; border: 0; border-radius: 9px">Large</button>
+</div>
+</div>
+<div style="padding: 18px; border-top: 1px solid rgba(255,255,255,0.12)">
+<div role="img" aria-label="Subtitle preview" style="display: flex; align-items: flex-end; justify-content: center; aspect-ratio: 16 / 5; padding: 18px; box-sizing: border-box; border-radius: 12px; background: linear-gradient(180deg, #3A4E7A 0%, #C7785A 70%, #2B1A14 100%)">
+<span style="font-size: 24px; font-weight: 600; color: #FFFFFF; text-shadow: 0 1px 2px rgba(0,0,0,0.9), 0 0 12px rgba(0,0,0,0.8); text-align: center">You've driven this road before.</span>
+</div>
+</div>
+</div>
+</section>
+
+<section id="server" aria-labelledby="srv-h" style="display: flex; flex-direction: column; gap: 10px">
+<h2 id="srv-h" style="margin: 0; padding: 0 4px; font-size: 22px; font-weight: 700; letter-spacing: -0.02em">Server and account</h2>
+<div style="display: flex; flex-direction: column; background: #1C1C1E; border-radius: 16px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px; min-height: 64px; padding: 8px 18px">
+<span style="display: flex; align-items: center; gap: 12px"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 50%; background: #5BD27A"></span><span style="display: flex; flex-direction: column"><span style="font-weight: 500">[SERVER NAME]</span><span style="font-size: 13px; color: #A1A1A6">Connected · signed in as Alex</span></span></span>
+<a href="Connect.dc.html" style="display: flex; align-items: center; min-height: 44px; padding: 0 14px; background: #2C2C2E; border-radius: 12px">Change server</a>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px; min-height: 64px; padding: 8px 18px; border-top: 1px solid rgba(255,255,255,0.12)">
+<a href="Profiles.dc.html" style="display: flex; align-items: center; min-height: 44px; font-weight: 500">Switch user</a>
+<button type="button" style="min-height: 44px; padding: 0 14px; background: none; color: #FF8A84; border: 0; border-radius: 12px; font-weight: 500">Sign out</button>
+</div>
+</div>
+</section>
+
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script="" data-props="{&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:1480}}">
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+
+
+</body></html>

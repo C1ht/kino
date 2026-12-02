@@ -1,0 +1,20 @@
+[package]
+name = "kino"
+version = "0.1.0"
+edition = "2024"
+description = "Kino, a native Jellyfin client"
+license = "MIT"
+
+[dependencies]
+eframe = { version = "0.38", default-features = false, features = ["glow", "wayland", "x11", "clipboard", "accesskit"] }
+glow = "0.17"
+raw-window-handle = "0.6"
+ureq = { version = "3", features = ["json"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp"] }
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true
