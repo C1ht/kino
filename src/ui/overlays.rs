@@ -202,24 +202,7 @@ fn media_info(ui: &mut Ui, item: &mut Load<Item>) -> bool {
         let g = ui.ctx().fonts_mut(|f| f.layout_job(job));
         p.galley(pos2(banner.left() + 38.0, banner.center().y - g.size().y / 2.0), g, TEXT);
 
-        let col_w = (inner.width() - 32.0) / 2.0;
-        let lx = inner.left();
-        let rx = inner.left() + col_w + 32.0;
-        let y0 = banner.bottom() + 30.0;
         let mut lines: Vec<String> = vec![];
-        let section = |p: &egui::Painter, x: f32, y: f32, title: &str, rows: &[(String, String)], lines: &mut Vec<String>| -> f32 {
-            draw_text(p, pos2(x, y), title, Ts::new(13.0, W::Semi, hex(0xC2C2C8)), col_w, 1);
-            lines.push(format!("{title}:"));
-            let mut yy = y + 24.0;
-            for (k, v) in rows {
-                hairline(p, x, x + col_w, yy);
-                draw_text_aligned(p, pos2(x, yy + 20.0), egui::Align2::LEFT_CENTER, k, BODY.color(hex(0xC2C2C8)), col_w * 0.55);
-                draw_text_aligned(p, pos2(x + col_w, yy + 20.0), egui::Align2::RIGHT_CENTER, v, BODY_SEMI, col_w * 0.6);
-                lines.push(format!("  {k}: {v}"));
-                yy += 40.0;
-            }
-            yy
-        };
         let general = vec![
             ("Container".to_string(), jf::container_desc(src.container.as_deref().unwrap_or("?"))),
             ("Size".into(), src.size.map(jf::fmt_size).unwrap_or_else(|| "—".into())),
@@ -257,19 +240,66 @@ fn media_info(ui: &mut Ui, item: &mut Load<Item>) -> bool {
             .subs()
             .map(|s| (jf::track_label(s), format!("{}{}", jf::sub_format(s), if s.is_external { ", external" } else { "" })))
             .collect();
-        let y1 = section(&p, lx, y0, "General", &general, &mut lines);
-        let y2 = section(&p, rx, y0, "Video", &video, &mut lines);
-        let y3 = section(&p, lx, y1.max(y2) + 24.0, &format!("Audio, {} track{}", audio.len(), if audio.len() == 1 { "" } else { "s" }), &audio, &mut lines);
-        let y4 = section(&p, rx, y1.max(y2) + 24.0, &format!("Subtitles, {} track{}", subs.len(), if subs.len() == 1 { "" } else { "s" }), &subs, &mut lines);
-        let fy = y3.max(y4) + 24.0;
-        if fy + 120.0 < inner.bottom() {
-            draw_text(&p, pos2(lx, fy), "File", Ts::new(13.0, W::Semi, hex(0xC2C2C8)), col_w, 1);
-            let fr = Rect::from_min_size(pos2(lx, fy + 24.0), vec2(inner.width(), 42.0));
-            fill(&p, fr, 12.0, black(0.35));
-            let path = src.path.clone().unwrap_or_default();
-            draw_text_aligned(&p, pos2(fr.left() + 16.0, fr.center().y), egui::Align2::LEFT_CENTER, &path, Ts::new(13.0, W::Regular, hex(0xC2C2C8)).track(0.0), fr.width() - 32.0);
-            lines.push(format!("File: {path}"));
+        let path = src.path.clone().unwrap_or_default();
+        let sections: Vec<(String, Vec<(String, String)>)> = vec![
+            ("General".into(), general),
+            ("Video".into(), video),
+            (format!("Audio, {} track{}", audio.len(), if audio.len() == 1 { "" } else { "s" }), audio),
+            (format!("Subtitles, {} track{}", subs.len(), if subs.len() == 1 { "" } else { "s" }), subs),
+        ];
+        for (t, rows) in &sections {
+            lines.push(format!("{t}:"));
+            for (k, v) in rows {
+                lines.push(format!("  {k}: {v}"));
+            }
         }
+        lines.push(format!("File: {path}"));
+        // Two columns when there's room, one otherwise; the body scrolls above pinned buttons.
+        let two = inner.width() >= 620.0;
+        let col_w = if two { (inner.width() - 32.0) / 2.0 } else { inner.width() };
+        let sec_h = |rows: usize| 24.0 + rows as f32 * 40.0;
+        let body_h = if two {
+            sec_h(sections[0].1.len()).max(sec_h(sections[1].1.len())) + 24.0 + sec_h(sections[2].1.len()).max(sec_h(sections[3].1.len())) + 24.0 + 66.0
+        } else {
+            sections.iter().map(|(_, r)| sec_h(r.len()) + 24.0).sum::<f32>() + 66.0
+        };
+        let body = Rect::from_min_max(pos2(inner.left(), banner.bottom() + 24.0), pos2(inner.right(), inner.bottom() - 48.0 - 16.0));
+        ui.scope_builder(egui::UiBuilder::new().max_rect(body), |ui| {
+            egui::ScrollArea::vertical().id_salt("mi-scroll").auto_shrink([false, false]).show(ui, |ui| {
+                let (r, _) = ui.allocate_exact_size(vec2(body.width(), body_h), Sense::hover());
+                let p = ui.painter();
+                let section = |x: f32, y: f32, title: &str, rows: &[(String, String)]| -> f32 {
+                    draw_text(p, pos2(x, y), title, Ts::new(13.0, W::Semi, hex(0xC2C2C8)), col_w, 1);
+                    let mut yy = y + 24.0;
+                    for (k, v) in rows {
+                        hairline(p, x, x + col_w, yy);
+                        let vw = text_width(p.ctx(), v, BODY_SEMI).min(col_w * 0.62);
+                        draw_text_aligned(p, pos2(x, yy + 20.0), egui::Align2::LEFT_CENTER, k, BODY.color(hex(0xC2C2C8)), col_w - vw - 12.0);
+                        draw_text_aligned(p, pos2(x + col_w, yy + 20.0), egui::Align2::RIGHT_CENTER, v, BODY_SEMI, col_w * 0.62);
+                        yy += 40.0;
+                    }
+                    yy
+                };
+                let (lx, rx) = (r.left(), r.left() + col_w + 32.0);
+                let mut y = r.top();
+                if two {
+                    let y1 = section(lx, y, &sections[0].0, &sections[0].1);
+                    let y2 = section(rx, y, &sections[1].0, &sections[1].1);
+                    y = y1.max(y2) + 24.0;
+                    let y3 = section(lx, y, &sections[2].0, &sections[2].1);
+                    let y4 = section(rx, y, &sections[3].0, &sections[3].1);
+                    y = y3.max(y4) + 24.0;
+                } else {
+                    for (t, rows) in &sections {
+                        y = section(lx, y, t, rows) + 24.0;
+                    }
+                }
+                draw_text(p, pos2(lx, y), "File", Ts::new(13.0, W::Semi, hex(0xC2C2C8)), col_w, 1);
+                let fr = Rect::from_min_size(pos2(lx, y + 24.0), vec2(r.width(), 42.0));
+                fill(p, fr, 12.0, black(0.35));
+                draw_text_aligned(p, pos2(fr.left() + 16.0, fr.center().y), egui::Align2::LEFT_CENTER, &path, Ts::new(13.0, W::Regular, hex(0xC2C2C8)).track(0.0), fr.width() - 32.0);
+            });
+        });
         let by = inner.bottom() - 48.0;
         let done = Rect::from_min_size(pos2(inner.right() - 93.0, by), vec2(93.0, 48.0));
         let copyb = Rect::from_min_size(pos2(done.left() - 10.0 - 135.0, by), vec2(135.0, 48.0));

@@ -235,6 +235,13 @@ impl App {
                 self.nav.push(s);
             }
         }
+        // Development aid: KINO_OVERLAY=shortcuts|info:<item id>
+        if let Ok(o) = std::env::var("KINO_OVERLAY") {
+            match o.split_once(':') {
+                Some(("info", id)) => self.actions.push(Action::MediaInfo(Item { id: id.to_string(), ..Default::default() })),
+                _ => self.actions.push(Action::Shortcuts),
+            }
+        }
         // Development aid: KINO_PLAY=<item id> starts playback right away.
         if let Ok(id) = std::env::var("KINO_PLAY") {
             let item = Item { id, ..Default::default() };
