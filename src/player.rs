@@ -1156,7 +1156,8 @@ impl Session {
         // Scrub preview (trickplay) above the bar.
         if let Some(f) = self.scrub.or(hover_frac) {
             let t = f as f64 * self.dur;
-            self.preview(ui, &p, images, bar, f, t);
+            let top = ui.ctx().layer_painter(egui::LayerId::new(egui::Order::Foreground, egui::Id::new("pl-preview")));
+            self.preview(ui, &top, images, bar, f, t);
         }
         // Times.
         let ty = bar_y + 6.0 + 14.0;
@@ -1166,7 +1167,9 @@ impl Session {
         draw_text_aligned(&p, pos2(bar.right(), ty), egui::Align2::RIGHT_TOP, &format!("−{}", jf::fmt_clock((self.dur - shown_pos).max(0.0))), ts, 200.0);
 
         // Title block + chips, above the bar.
-        let row_bottom = bar_y - 14.0;
+        // While scrubbing, the title row moves up to make room for the preview (design: 132px).
+        let lift = ui.ctx().animate_bool_with_time(egui::Id::new("pl-scrub-lift"), scrubbing_now, 0.15) * 132.0;
+        let row_bottom = bar_y - 14.0 - lift;
         let chapter = self.chapter_at(self.pos).and_then(|(i, c)| {
             let n = c.name.clone().unwrap_or_default();
             if n.is_empty() || n.starts_with("Chapter") { Some(format!("Chapter {}", i + 1)) } else { Some(format!("Chapter {} · {}", i + 1, n)) }
