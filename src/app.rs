@@ -232,6 +232,7 @@ impl App {
                 "search" => Some(Route::Search(v)),
                 "title" => Some(Route::Title(v)),
                 "person" => Some(Route::Person(v)),
+                "collection" => Some(Route::Collection(Item { id: v, kind: "BoxSet".into(), ..Default::default() })),
                 _ => None,
             };
             if let Some(route) = route {
