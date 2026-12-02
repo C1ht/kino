@@ -386,27 +386,48 @@ fn shortcuts(ui: &mut Ui, actions: &mut Vec<Action>) -> bool {
         let inner = ui.max_rect();
         let p = ui.painter().clone();
         draw_text(&p, inner.min, "Keyboard shortcuts", Ts::new(30.0, W::Bold, TEXT).track(-0.04).lh(1.1), inner.width(), 1);
-        draw_text(&p, inner.min + vec2(0.0, 36.0), "Press ? anywhere to open this. Every shortcut can be changed in Settings.", BODY.color(hex(0xC2C2C8)), inner.width() - 60.0, 1);
+        draw_text(&p, inner.min + vec2(0.0, 36.0), "Press ? anywhere to open this. Every shortcut can be changed in Settings.", BODY.color(hex(0xC2C2C8)), inner.width() - 60.0, 2);
         if close_button(ui, Rect::from_min_size(pos2(inner.right() - 44.0, inner.top()), vec2(44.0, 44.0)), "sc-close") {
             close = true;
         }
-        let col_w = (inner.width() - 2.0 * 36.0) / 3.0;
-        for (ci, (title, rows)) in SHORTCUTS.iter().enumerate() {
-            let x = inner.left() + ci as f32 * (col_w + 36.0);
-            let mut y = inner.top() + 86.0;
-            draw_text(&p, pos2(x, y), title, Ts::new(13.0, W::Semi, hex(0xC2C2C8)), col_w, 1);
-            y += 24.0;
-            for (label, keys) in rows.iter() {
-                hairline(&p, x, x + col_w, y);
-                draw_text_aligned(&p, pos2(x, y + 22.5), egui::Align2::LEFT_CENTER, label, BODY, col_w - 120.0);
-                let mut right = x + col_w;
-                for k in keys.iter().rev() {
-                    right -= keycap(&p, right, y + 22.5, k) + 4.0;
-                }
-                y += 45.0;
-            }
+        // 3 / 2 / 1 columns by width; the list scrolls above the pinned footer.
+        let ncol = if inner.width() >= 860.0 { 3 } else if inner.width() >= 560.0 { 2 } else { 1 };
+        let gap = 36.0;
+        let col_w = (inner.width() - gap * (ncol as f32 - 1.0)) / ncol as f32;
+        let block_h = |rows: usize| 24.0 + rows as f32 * 45.0 + 24.0;
+        let mut col_heights = vec![0.0f32; ncol];
+        let mut placed: Vec<(usize, f32)> = vec![];
+        for (_, rows) in SHORTCUTS.iter() {
+            let c = (0..ncol).min_by(|a, b| col_heights[*a].total_cmp(&col_heights[*b])).unwrap_or(0);
+            placed.push((c, col_heights[c]));
+            col_heights[c] += block_h(rows.len());
         }
-        draw_text_aligned(&p, pos2(inner.left(), inner.bottom() - 24.0), egui::Align2::LEFT_CENTER, "Two keys side by side are alternatives, except with Shift, which is held.", CAPTION.color(hex(0xC2C2C8)), inner.width() - 260.0);
+        let total_h = col_heights.iter().cloned().fold(0.0, f32::max);
+        let body = Rect::from_min_max(pos2(inner.left(), inner.top() + 80.0), pos2(inner.right(), inner.bottom() - 64.0));
+        ui.scope_builder(egui::UiBuilder::new().max_rect(body), |ui| {
+            egui::ScrollArea::vertical().id_salt("sc-scroll").auto_shrink([false, false]).show(ui, |ui| {
+                let (r, _) = ui.allocate_exact_size(vec2(body.width(), total_h), Sense::hover());
+                let p = ui.painter();
+                for ((title, rows), (c, y_off)) in SHORTCUTS.iter().zip(&placed) {
+                    let x = r.left() + *c as f32 * (col_w + gap);
+                    let mut y = r.top() + y_off + 6.0;
+                    draw_text(p, pos2(x, y), title, Ts::new(13.0, W::Semi, hex(0xC2C2C8)), col_w, 1);
+                    y += 24.0;
+                    for (label, keys) in rows.iter() {
+                        hairline(p, x, x + col_w, y);
+                        let mut right = x + col_w;
+                        for k in keys.iter().rev() {
+                            right -= keycap(p, right, y + 22.5, k) + 4.0;
+                        }
+                        draw_text_aligned(p, pos2(x, y + 22.5), egui::Align2::LEFT_CENTER, label, BODY, right - x - 8.0);
+                        y += 45.0;
+                    }
+                }
+            });
+        });
+        if inner.width() > 560.0 {
+            draw_text_aligned(&p, pos2(inner.left(), inner.bottom() - 24.0), egui::Align2::LEFT_CENTER, "Two keys side by side are alternatives, except with Shift, which is held.", CAPTION.color(hex(0xC2C2C8)), inner.width() - 260.0);
+        }
         let br = Rect::from_min_size(pos2(inner.right() - 199.0, inner.bottom() - 48.0), vec2(199.0, 48.0));
         if Btn::new("Customise in Settings", Kind::Secondary).h(48.0).show_at(ui, br).clicked() {
             actions.push(Action::Go(crate::app::Route::Settings));
