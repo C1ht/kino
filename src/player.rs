@@ -366,7 +366,7 @@ impl Session {
             }
             let start_ticks = if req.from_start { 0 } else { item.position_ticks() };
             let pi = c
-                .playback_info(&item.id, req.media_source.as_deref(), req.audio, req.sub, if req.transcode { 20_000_000 } else { max_bitrate }, start_ticks)
+                .playback_info(&item.id, req.media_source.as_deref(), req.audio, req.sub, if req.transcode { 20_000_000 } else { max_bitrate }, start_ticks, !req.transcode)
                 .map_err(|e| e.to_string())?;
             if let Some(code) = &pi.error_code {
                 return Err(match code.as_str() {

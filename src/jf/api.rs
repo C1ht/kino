@@ -410,14 +410,16 @@ impl Client {
         sub_index: Option<i64>,
         max_bitrate: i64,
         start_ticks: i64,
+        allow_direct: bool,
     ) -> R<PlaybackInfoResponse> {
         let mut body = json!({
             "UserId": self.uid(),
             "MaxStreamingBitrate": max_bitrate,
             "StartTimeTicks": start_ticks,
             "DeviceProfile": Self::device_profile(max_bitrate),
-            "EnableDirectPlay": true,
-            "EnableDirectStream": true,
+            // Off only for "Play converted": forces the server to hand back a transcoding URL.
+            "EnableDirectPlay": allow_direct,
+            "EnableDirectStream": allow_direct,
             "EnableTranscoding": true,
             "AllowVideoStreamCopy": true,
             "AllowAudioStreamCopy": true,

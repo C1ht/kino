@@ -247,7 +247,9 @@ impl App {
         // Development aid: KINO_PLAY=<item id> starts playback right away.
         if let Ok(id) = std::env::var("KINO_PLAY") {
             let item = Item { id, ..Default::default() };
-            self.actions.push(Action::Play(PlayReq::new(item)));
+            let mut req = PlayReq::new(item);
+            req.transcode = std::env::var_os("KINO_TRANSCODE").is_some();
+            self.actions.push(Action::Play(req));
         }
     }
 
