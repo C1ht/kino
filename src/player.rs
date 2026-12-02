@@ -1489,11 +1489,11 @@ impl Session {
             let title = format!("{} · {}", n.episode_code().unwrap_or_default(), n.name);
             draw_text(&p, pos2(r.left() + 16.0, y), &title, Ts::new(20.0, W::Bold, TEXT).track(-0.03), w - 32.0, 1);
             y += 28.0;
-            let desc = format!(
-                "{}{}",
-                n.runtime_secs().map(|s| format!("{} · ", jf::fmt_runtime(s))).unwrap_or_default(),
-                n.overview.clone().unwrap_or_default()
-            );
+            let desc = [n.runtime_secs().map(jf::fmt_runtime), n.overview.clone().filter(|o| !o.trim().is_empty())]
+                .into_iter()
+                .flatten()
+                .collect::<Vec<_>>()
+                .join(" · ");
             draw_text(&p, pos2(r.left() + 16.0, y), &desc, BODY.color(hex(0xC2C2C8)), w - 32.0, 2);
             let py = r.bottom() - 16.0 - 48.0 - 14.0 - 4.0;
             let pr = Rect::from_min_size(pos2(r.left() + 16.0, py), vec2(w - 32.0, 4.0));
@@ -1517,7 +1517,7 @@ impl Session {
         });
         // "Watch credits" on the left dismisses too.
         let wr = Rect::from_min_size(pos2(screen.left() + pad, screen.bottom() - 40.0 - 48.0), vec2(144.0, 48.0));
-        if Btn::new("Watch credits", Kind::Secondary).h(48.0).font(15.0).pad(22.0).show_at(ui, wr).clicked() {
+        if wr.right() + 16.0 < r.left() && Btn::new("Watch credits", Kind::Secondary).h(48.0).font(15.0).pad(22.0).show_at(ui, wr).clicked() {
             out = Some(false);
         }
         out
