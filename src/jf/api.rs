@@ -247,7 +247,9 @@ impl Client {
                 ("limit", limit.to_string()),
                 ("fields", CARD_FIELDS.into()),
                 ("seriesId", series_id.unwrap_or("").into()),
-                ("enableResumable", "false".into()),
+                // Per-series "next up" should land on a half-watched episode; the home
+                // shelf merges resume items separately, so exclude them there.
+                ("enableResumable", if series_id.is_some() { "true" } else { "false" }.into()),
                 ("enableUserData", "true".into()),
                 ("imageTypeLimit", "1".into()),
             ],
