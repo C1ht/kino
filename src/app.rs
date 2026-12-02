@@ -163,6 +163,7 @@ pub struct App {
     engine: Engine,
     session: Option<Session>,
     restore_task: Option<Task<Result<UserDto, jf::api::ApiError>>>,
+    retry_at: Option<f64>,
 }
 
 impl App {
@@ -189,6 +190,7 @@ impl App {
             engine,
             session: None,
             restore_task: None,
+            retry_at: None,
         };
         app.start(&cc.egui_ctx);
         app
@@ -572,16 +574,40 @@ impl eframe::App for App {
         if let Some(t) = &mut self.restore_task {
             if let Some(r) = t.poll() {
                 match r {
-                    Ok(u) => self.user = Some(u),
+                    Ok(u) => {
+                        let was_offline = self.toasts.iter().any(|t| t.text.starts_with("Connection lost"));
+                        self.user = Some(u);
+                        if was_offline {
+                            self.toasts.retain(|t| !t.text.starts_with("Connection lost"));
+                            self.load_views(&ctx);
+                            self.refresh_top(&ctx);
+                        }
+                    }
                     Err(jf::api::ApiError::Status(401)) => {
                         // Token revoked: back to Who's watching.
                         self.actions.push(Action::SignOut);
                     }
                     Err(_) => {
-                        self.toasts.push(Toast { text: "Connection lost. Reconnecting.".into(), action: None, dot: Some(WARNING), until: ctx.input(|i| i.time) + 6.0 });
+                        let now = ctx.input(|i| i.time);
+                        self.toasts.retain(|t| !t.text.starts_with("Connection lost"));
+                        self.toasts.push(Toast { text: "Connection lost. Reconnecting.".into(), action: None, dot: Some(WARNING), until: now + 6.0 });
+                        self.retry_at = Some(now + 5.0);
                     }
                 }
                 self.restore_task = None;
+            }
+        }
+        if let Some(t) = self.retry_at {
+            if ctx.input(|i| i.time) >= t {
+                self.retry_at = None;
+                if let Some(c) = self.client.clone() {
+                    self.restore_task = Some(Task::spawn(&ctx, move || c.me()));
+                    if self.views.is_empty() {
+                        self.load_views(&ctx);
+                    }
+                }
+            } else {
+                ctx.request_repaint_after(std::time::Duration::from_millis(500));
             }
         }
 
