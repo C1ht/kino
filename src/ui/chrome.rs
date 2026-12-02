@@ -40,9 +40,9 @@ pub fn header(ui: &mut Ui, cx: &mut Cx, tab: Tab, back: bool, top: f32) {
     let ts = Ts::new(15.0, W::Semi, TEXT);
     let w: f32 = items.iter().map(|s| text_width(&cx.egui, s, ts) + 36.0).sum::<f32>() + 2.0 * 3.0 + 8.0 + 44.0;
     let nav_rect = Rect::from_center_size(pos2(row.center().x, row.center().y), vec2(w, 52.0));
-    let clicked = ui
-        .scope_builder(egui::UiBuilder::new().max_rect(nav_rect), |ui| widgets::tabs(ui, &items, sel, true, Some(tab == Tab::Search)))
-        .inner;
+    // A child Ui so placing the pill doesn't move the parent's layout cursor.
+    let mut child = ui.new_child(egui::UiBuilder::new().max_rect(nav_rect));
+    let clicked = widgets::tabs(&mut child, &items, sel, true, Some(tab == Tab::Search));
     match clicked {
         Some(0) => cx.act(Action::Root(Route::Home)),
         Some(1) => cx.act(Action::Root(Route::Films)),
