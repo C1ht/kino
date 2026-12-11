@@ -1,0 +1,21 @@
+# Packages a kino binary that was built beforehand, for release assets:
+#   KINO_BIN=$PWD/target/release/kino KINO_VERSION=0.1.0 makepkg -p PKGBUILD-bin
+# To build from source instead, use the plain PKGBUILD.
+pkgname=kino-bin
+pkgver=${KINO_VERSION:?set KINO_VERSION}
+pkgrel=1
+pkgdesc='Native Jellyfin client (prebuilt)'
+arch=('x86_64')
+url='https://github.com/c1ht/kino'
+license=('Apache-2.0')
+depends=('mpv' 'gcc-libs' 'glibc')
+provides=('kino')
+conflicts=('kino')
+options=('!strip' '!debug')
+
+package() {
+  local root="$startdir/../.."
+  install -Dm755 "${KINO_BIN:?set KINO_BIN}" "$pkgdir/usr/bin/kino"
+  install -Dm644 "$root/packaging/kino.desktop" "$pkgdir/usr/share/applications/kino.desktop"
+  install -Dm644 "$root/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

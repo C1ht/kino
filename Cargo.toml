@@ -3,7 +3,8 @@ name = "kino"
 version = "0.1.0"
 edition = "2024"
 description = "Kino, a native Jellyfin client"
-license = "MIT"
+license = "Apache-2.0"
+repository = "https://github.com/c1ht/kino"
 
 [dependencies]
 eframe = { version = "0.38", default-features = false, features = ["glow", "wayland", "x11", "clipboard", "accesskit"] }

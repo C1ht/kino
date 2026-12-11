@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Kino
+GenericName=Jellyfin Client
+Comment=Browse and play your Jellyfin library
+Exec=kino
+Icon=video-display
+Terminal=false
+Categories=AudioVideo;Video;Player;
+Keywords=jellyfin;media;movies;tv;video;
+StartupWMClass=kino

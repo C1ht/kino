@@ -1,0 +1,31 @@
+# Builds Kino from a release tag. Usage: cd packaging/arch && makepkg -si
+pkgname=kino
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='Native Jellyfin client'
+arch=('x86_64')
+url='https://github.com/c1ht/kino'
+license=('Apache-2.0')
+depends=('mpv' 'gcc-libs' 'glibc')
+makedepends=('cargo')
+source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('SKIP')
+
+prepare() {
+  cd "$pkgname-$pkgver"
+  export RUSTUP_TOOLCHAIN=stable
+  cargo fetch --locked --target "$(rustc -vV | sed -n 's/host: //p')"
+}
+
+build() {
+  cd "$pkgname-$pkgver"
+  export RUSTUP_TOOLCHAIN=stable
+  cargo build --frozen --release
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+  install -Dm755 target/release/kino "$pkgdir/usr/bin/kino"
+  install -Dm644 packaging/kino.desktop "$pkgdir/usr/share/applications/kino.desktop"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}
