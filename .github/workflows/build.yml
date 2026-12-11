@@ -24,8 +24,10 @@ jobs:
         run: |
           apt-get update
           apt-get install -y --no-install-recommends \
-            ca-certificates curl git build-essential pkg-config binutils libmpv-dev
-      - uses: actions/checkout@v4
+            ca-certificates curl build-essential pkg-config binutils libmpv-dev
+      # actions/checkout cannot fetch from a SHA-256 repository; use the source tarball.
+      - name: Get source
+        run: curl -sSfL "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/archive/$GITHUB_SHA.tar.gz" | tar -xz --strip-components=1
       - name: Install Rust
         run: |
           curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
@@ -57,8 +59,10 @@ jobs:
     runs-on: ubuntu-latest
     container: fedora:latest
     steps:
-      - run: dnf install -y rpm-build git
-      - uses: actions/checkout@v4
+      - run: dnf install -y rpm-build
+      # actions/checkout cannot fetch from a SHA-256 repository; use the source tarball.
+      - name: Get source
+        run: curl -sSfL "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/archive/$GITHUB_SHA.tar.gz" | tar -xz --strip-components=1
       - uses: actions/download-artifact@v4
         with:
           name: kino-binary
@@ -80,8 +84,10 @@ jobs:
     runs-on: ubuntu-latest
     container: archlinux:latest
     steps:
-      - run: pacman -Syu --noconfirm --needed base-devel git
-      - uses: actions/checkout@v4
+      - run: pacman -Syu --noconfirm --needed base-devel
+      # actions/checkout cannot fetch from a SHA-256 repository; use the source tarball.
+      - name: Get source
+        run: curl -sSfL "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/archive/$GITHUB_SHA.tar.gz" | tar -xz --strip-components=1
       - uses: actions/download-artifact@v4
         with:
           name: kino-binary
