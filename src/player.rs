@@ -758,22 +758,25 @@ impl Session {
             painter.rect_filled(screen, 0.0, black(0.45));
         }
 
-        // Activity → controls visibility.
-        let (moved, any_click, scroll) = ui.input(|i| {
-            let m = i.pointer.hover_pos();
-            (m != self.last_mouse && m.is_some(), i.pointer.any_pressed(), i.smooth_scroll_delta.y)
-        });
-        if moved {
+        // Activity → controls visibility. The controls hide after HIDE_AFTER seconds
+        // without input, and at once when the pointer leaves the window.
+        const HIDE_AFTER: f64 = 1.5;
+        let (hover, any_click, scroll) = ui.input(|i| (i.pointer.hover_pos(), i.pointer.any_pressed(), i.smooth_scroll_delta.y));
+        if hover.is_some() && hover != self.last_mouse {
             self.last_activity = now;
-            self.last_mouse = ui.input(|i| i.pointer.hover_pos());
+            self.last_mouse = hover;
+        } else if hover.is_none() && self.last_mouse.is_some() {
+            // Pointer left the window: count as idle now. A key press still brings the controls back.
+            self.last_activity = f64::NEG_INFINITY;
+            self.last_mouse = None;
         }
         let keys_pressed = ui.input(|i| i.events.iter().any(|e| matches!(e, egui::Event::Key { pressed: true, .. })));
         if keys_pressed || any_click {
             self.last_activity = now;
         }
-        let idle = now - self.last_activity > 3.0;
+        let idle = now - self.last_activity >= HIDE_AFTER;
         let show = !video_ready || self.paused || self.menu != Menu::None || self.scrub.is_some() || !idle || self.buffering || std::env::var_os("KINO_FORCE_CONTROLS").is_some();
-        let vis = ctx.animate_bool_with_time(egui::Id::new("player-controls"), show, 0.2);
+        let vis = ctx.animate_bool_with_time(egui::Id::new("player-controls"), show, 0.15);
         if !show {
             ctx.set_cursor_icon(egui::CursorIcon::None);
         }

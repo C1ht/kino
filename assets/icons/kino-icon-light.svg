@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="512" height="512" role="img" aria-label="Kino app icon">
+  <rect width="120" height="120" rx="27" fill="#F5F5F7"/>
+  <g transform="translate(60 60) scale(0.75) translate(-60 -60)" fill="#000000">
+    <path d="M30 20 H80 V34 H34 V80 H20 V30 A10 10 0 0 1 30 20 Z"/>
+    <path fill-rule="evenodd" d="M50 40 H90 A10 10 0 0 1 100 50 V90 A10 10 0 0 1 90 100 H50 A10 10 0 0 1 40 90 V50 A10 10 0 0 1 50 40 Z M63 58 L83 70 L63 82 Z"/>
+  </g>
+</svg>

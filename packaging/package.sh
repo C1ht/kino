@@ -26,14 +26,16 @@ name="kino-$version-x86_64-linux"
 mkdir -p "$work/$name"
 install -m755 "$bin" "$work/$name/kino"
 install -m644 "$root/packaging/kino.desktop" "$root/LICENSE" "$root/README.md" "$work/$name/"
+install -m644 "$root/assets/icons/kino-icon-dark.svg" "$work/$name/kino.svg"
 tar -C "$work" --owner=0 --group=0 -czf "$out/$name.tar.gz" "$name"
 
 # Debian / Ubuntu package
 deb="$work/deb"
-mkdir -p "$deb/data/usr/bin" "$deb/data/usr/share/applications" \
+mkdir -p "$deb/data/usr/bin" "$deb/data/usr/share/applications" "$deb/data/usr/share/icons/hicolor/scalable/apps" \
          "$deb/data/usr/share/doc/kino" "$deb/control"
 install -m755 "$bin" "$deb/data/usr/bin/kino"
 install -m644 "$root/packaging/kino.desktop" "$deb/data/usr/share/applications/kino.desktop"
+install -m644 "$root/assets/icons/kino-icon-dark.svg" "$deb/data/usr/share/icons/hicolor/scalable/apps/kino.svg"
 install -m644 "$root/LICENSE" "$deb/data/usr/share/doc/kino/copyright"
 size=$(du -sk "$deb/data" | cut -f1)
 cat > "$deb/control/control" <<EOF

@@ -23,9 +23,11 @@ understands, so the server never has to transcode.
 %install
 install -Dm755 %{_kino_root}/target/release/kino %{buildroot}%{_bindir}/kino
 install -Dm644 %{_kino_root}/packaging/kino.desktop %{buildroot}%{_datadir}/applications/kino.desktop
+install -Dm644 %{_kino_root}/assets/icons/kino-icon-dark.svg %{buildroot}%{_datadir}/icons/hicolor/scalable/apps/kino.svg
 install -Dm644 %{_kino_root}/LICENSE %{buildroot}%{_licensedir}/%{name}/LICENSE
 
 %files
 %{_bindir}/kino
 %{_datadir}/applications/kino.desktop
+%{_datadir}/icons/hicolor/scalable/apps/kino.svg
 %license %{_licensedir}/%{name}/LICENSE

@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="assets/icons/kino-icon-dark.svg" alt="" width="96">
+
 # Kino
 
 **A fast, native desktop client for [Jellyfin](https://jellyfin.org).**<br>
@@ -64,7 +66,15 @@ manager pulls in for you.
 | Arch Linux, CachyOS, EndeavourOS, Manjaro | `kino-bin-*.pkg.tar.zst` | `sudo pacman -U kino-bin-*.pkg.tar.zst` |
 | Debian, Ubuntu, Linux Mint, Pop!_OS | `kino_*_amd64.deb` | `sudo apt install ./kino_*_amd64.deb` |
 | Fedora, openSUSE, RHEL-compatible | `kino-*.x86_64.rpm` | `sudo dnf install ./kino-*.rpm` / `sudo zypper install ./kino-*.rpm` |
-| Anything else | `kino-*-x86_64-linux.tar.gz` | extract and run `./kino` (install `libmpv` yourself) |
+| Anything else | `kino-*-x86_64-linux.tar.gz` | extract and run `./kino` (install `libmpv` yourself); see below to add it to your app launcher |
+
+To add the tarball build to your app launcher, run this from the extracted folder:
+
+```sh
+install -Dm755 kino ~/.local/bin/kino
+install -Dm644 kino.svg ~/.local/share/icons/hicolor/scalable/apps/kino.svg
+sed "s|^Exec=kino|Exec=$HOME/.local/bin/kino|" kino.desktop > ~/.local/share/applications/kino.desktop
+```
 
 The release notes list the minimum glibc version each build needs. You can check yours with
 `ldd --version`.
@@ -164,6 +174,7 @@ src/
   ui/            theme tokens, icons, widgets, header, overlays, one file per screen
 design/          the original mockups (HTML + rendered PNGs)
 packaging/       desktop entry, .deb/tarball script, RPM spec, PKGBUILDs
+assets/icons/    app icon and logo mark (SVG), window icon (PNG)
 assets/fonts/    Inter (SIL OFL 1.1)
 ```
 

@@ -27,5 +27,6 @@ package() {
   cd "$pkgname-$pkgver"
   install -Dm755 target/release/kino "$pkgdir/usr/bin/kino"
   install -Dm644 packaging/kino.desktop "$pkgdir/usr/share/applications/kino.desktop"
+  install -Dm644 assets/icons/kino-icon-dark.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/kino.svg"
   install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
 }

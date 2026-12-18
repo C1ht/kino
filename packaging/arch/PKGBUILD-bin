@@ -17,5 +17,6 @@ package() {
   local root="$startdir/../.."
   install -Dm755 "${KINO_BIN:?set KINO_BIN}" "$pkgdir/usr/bin/kino"
   install -Dm644 "$root/packaging/kino.desktop" "$pkgdir/usr/share/applications/kino.desktop"
+  install -Dm644 "$root/assets/icons/kino-icon-dark.svg" "$pkgdir/usr/share/icons/hicolor/scalable/apps/kino.svg"
   install -Dm644 "$root/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
 }
