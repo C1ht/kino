@@ -1,6 +1,6 @@
 # Builds Kino from a release tag. Usage: cd packaging/arch && makepkg -si
 pkgname=kino
-pkgver=0.1.1
+pkgver=0.1.2
 pkgrel=1
 pkgdesc='Native Jellyfin client'
 arch=('x86_64')
