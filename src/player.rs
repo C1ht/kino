@@ -446,7 +446,7 @@ impl Session {
         self.source = Some(p.source);
         self.play_session = p.play_session;
         self.direct = p.direct;
-        self.segments = p.segments;
+        self.segments = with_chapter_segments(p.segments, &self.item.chapters, self.item.run_time_ticks);
         self.next = p.next;
         self.loaded = false;
         self.started_reported = false;
@@ -863,7 +863,9 @@ impl Session {
 
         // Up next.
         if video_ready && self.next.is_some() && !self.upnext_dismissed {
-            let outro = self.segments.iter().find(|s| s.kind == "Outro").map(|s| s.start_ticks as f64 / TICKS_PER_SEC);
+            // Show the card when the credits start. Ignore an "outro" in the first half,
+            // which is more likely a mislabelled chapter than the credits.
+            let outro = self.segments.iter().find(|s| s.kind == "Outro").map(|s| s.start_ticks as f64 / TICKS_PER_SEC).filter(|&t| t > self.dur * 0.5);
             let trigger = outro.unwrap_or((self.dur - 30.0).max(0.0));
             if self.dur > 60.0 && self.pos >= trigger && cfg.prefs.play_next {
                 let started = *self.upnext_started.get_or_insert(now);
@@ -1635,5 +1637,83 @@ impl Btn<'_> {
     fn font(mut self, f: f32) -> Self {
         self.font = f;
         self
+    }
+}
+
+/// Intro/outro segments from the server, plus any the server lacks that can be
+/// read off chapter names ("Opening", "Intro", "Credits", "Ending", …). Jellyfin
+/// only reports segments when a plugin such as Intro Skipper detects them, but
+/// many files mark these parts with named chapters.
+fn with_chapter_segments(mut segments: Vec<jf::MediaSegment>, chapters: &[jf::Chapter], runtime_ticks: Option<i64>) -> Vec<jf::MediaSegment> {
+    for (i, ch) in chapters.iter().enumerate() {
+        let Some(kind) = ch.name.as_deref().and_then(chapter_kind) else { continue };
+        if segments.iter().any(|s| s.kind == kind) {
+            continue;
+        }
+        let end = match chapters.get(i + 1) {
+            Some(n) => n.start_position_ticks,
+            None => match runtime_ticks {
+                Some(rt) => rt,
+                None => continue,
+            },
+        };
+        if end > ch.start_position_ticks {
+            segments.push(jf::MediaSegment { kind: kind.into(), start_ticks: ch.start_position_ticks, end_ticks: end });
+        }
+    }
+    segments
+}
+
+fn chapter_kind(name: &str) -> Option<&'static str> {
+    let n = name.trim().to_lowercase();
+    let n = n.trim_matches(|c: char| !c.is_alphanumeric());
+    let is = |words: &[&str]| words.iter().any(|w| n == *w || n.starts_with(&format!("{w} ")));
+    if is(&["intro", "opening", "op", "opening credits", "opening theme", "title sequence", "main title", "main titles"]) {
+        Some("Intro")
+    } else if is(&["outro", "credits", "end credits", "ending", "ed", "closing credits", "end titles", "ending credits", "ending theme"]) {
+        Some("Outro")
+    } else {
+        None
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn ch(secs: i64, name: &str) -> jf::Chapter {
+        jf::Chapter { start_position_ticks: secs * 10_000_000, name: Some(name.into()), image_tag: None }
+    }
+
+    #[test]
+    fn chapter_names() {
+        for n in ["Intro", "OP", "Opening", "opening credits", "Opening (Theme)", "OP 2"] {
+            assert_eq!(chapter_kind(n), Some("Intro"), "{n}");
+        }
+        for n in ["Credits", "ED", "Ending", "End Credits", "Outro"] {
+            assert_eq!(chapter_kind(n), Some("Outro"), "{n}");
+        }
+        for n in ["Chapter 1", "Prologue", "Opportunity", "Edge", "Episode", "Introduction to Part B"] {
+            assert_eq!(chapter_kind(n), None, "{n}");
+        }
+    }
+
+    #[test]
+    fn segments_from_chapters() {
+        let chapters = [ch(0, "Prologue"), ch(90, "Opening"), ch(180, "Part A"), ch(1300, "Ending"), ch(1390, "Preview")];
+        let s = with_chapter_segments(vec![], &chapters, Some(1420 * 10_000_000));
+        assert_eq!(s.len(), 2);
+        assert_eq!((s[0].kind.as_str(), s[0].start_ticks, s[0].end_ticks), ("Intro", 900_000_000, 1_800_000_000));
+        assert_eq!((s[1].kind.as_str(), s[1].start_ticks, s[1].end_ticks), ("Outro", 13_000_000_000, 13_900_000_000));
+    }
+
+    #[test]
+    fn server_segments_win() {
+        let server = vec![jf::MediaSegment { kind: "Intro".into(), start_ticks: 5, end_ticks: 6 }];
+        let s = with_chapter_segments(server, &[ch(90, "Opening"), ch(180, "Part A"), ch(1300, "Credits")], Some(1400 * 10_000_000));
+        assert_eq!(s.iter().filter(|x| x.kind == "Intro").count(), 1);
+        assert_eq!(s[0].start_ticks, 5);
+        assert_eq!(s[1].kind, "Outro");
+        assert_eq!(s[1].end_ticks, 14_000_000_000);
     }
 }

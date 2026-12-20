@@ -35,8 +35,11 @@ server only converts when you ask it to or when you set a bitrate cap.
   where the decoder and the display are on different GPUs.
 - **The whole library.** Home, Films and Series, plus collections, people, search, filters by genre
   and year, sorting, and grid or list views.
-- **A full player.** Trickplay thumbnails while scrubbing, chapters, intro skipping, audio and
-  subtitle menus, up next, and progress reported to the server as you watch.
+- **A full player.** Trickplay thumbnails while scrubbing, chapters, audio and subtitle menus,
+  and progress reported to the server as you watch.
+- **Skip intros, jump to the next episode at the credits.** Kino uses the server's intro and outro
+  markers (from a plugin such as [Intro Skipper](https://github.com/intro-skipper/intro-skipper)),
+  and falls back to chapters named *Intro*, *Opening*, *OP*, *Credits*, *Ending* or *ED*.
 - **Server discovery.** Kino finds Jellyfin servers on your network automatically. You can sign in
   with a password or Quick Connect, and keep several profiles with a *Who's watching* screen.
 - **Keyboard first.** Every screen can be driven from the keyboard; press <kbd>?</kbd> anywhere for
